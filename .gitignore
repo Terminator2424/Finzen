@@ -38,3 +38,5 @@ Thumbs.db
 # Volcados de contexto y respaldos (pueden contener datos privados)
 contexto.txt
 *.finzen
+promt y chat.txt
+Auditoria_FinZen_*.txt

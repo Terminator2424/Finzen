@@ -64,6 +64,7 @@ export async function scheduleReconciliationReminder(): Promise<void> {
   try {
     if (!(await ensurePermission())) return;
     await Notifications.scheduleNotificationAsync({
+      identifier: 'finzen-reconciliation-weekly',
       content: {
         title: 'Revisa tus cuentas',
         body: '¿Hiciste compras en Addi, Sistecrédito o con Bre-B? Revisa tus borradores para mantener tu patrimonio al día.',
@@ -77,7 +78,18 @@ export async function scheduleReconciliationReminder(): Promise<void> {
  * Reprograma todos los avisos. Para cada pago con fecha (cuotas, tarjetas, gastos fijos y deudas con día de pago)
  * hay un aviso un día antes y otro el mismo día, a las 9:00. Se llama al abrir la app.
  */
-export async function rescheduleReminders(): Promise<number> {
+let rescheduling: Promise<number> | null = null;
+
+export function rescheduleReminders(): Promise<number> {
+  if (rescheduling) return rescheduling;
+  const p = doReschedule();
+  rescheduling = p;
+  const clear = () => { if (rescheduling === p) rescheduling = null; };
+  p.then(clear, clear);
+  return p;
+}
+
+async function doReschedule(): Promise<number> {
   try {
     if (!(await ensurePermission())) return 0;
     await Notifications.cancelAllScheduledNotificationsAsync();

@@ -71,11 +71,11 @@ const NOT_A_MOVEMENT_RE = /tienes\s+un\s+pago\s+(?:pendiente\s+)?por|completa\s+
 
 function extractMerchant(text: string): string | null {
   const clean = text.replace(/\ben\s+\d+\s+cuotas?/gi, ' ');
-  const m1 = /\ben\s+(.+?)(?=\s+(?:con|el|por|usando|desde|a\s+las)\b|[.,;]|$)/i.exec(clean);
-  const m2 = /\ba\s+([A-Z\s*]+?)(?=\s+en\b|[.,;]|$)/i.exec(clean); 
+  const m1 = /\ben\s+(.+?)(?=\s+(?:con|el|por|usando|desde|a\s+las)\b|\s*[,;]|\.\s+(?:con|en|de|el|la|tu|su|por|desde|a)\b|\.$|$)/i.exec(clean);
+  const m2 = /\ba\s+([A-Z\s*]+?)(?=\s+en\b|[,;]|\.\s+(?=[a-záéíóúñ])|\.$|$)/i.exec(clean); 
   
   const merchant = m1?.[1]?.trim() || m2?.[1]?.trim();
-  if (!merchant || /^(?:tu|la|el|su)\b/i.test(merchant) || /\d{3,}/.test(merchant)) return null;
+  if (!merchant || /^(?:tu|tus|la|las|el|los|su|sus)\b/i.test(merchant) || /\d{3,}/.test(merchant)) return null;
   return merchant.slice(0, 60);
 }
 

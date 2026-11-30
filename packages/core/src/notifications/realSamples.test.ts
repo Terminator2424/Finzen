@@ -112,3 +112,16 @@ describe('BBVA, DaviPlata y avisos de Nu (nov 2026)', () => {
     if (b.outcome === 'imported') expect(b.parsed).toMatchObject({ type: 'income', amount: 100_000 });
   });
 });
+
+describe('comercio extraido', () => {
+  it('PSE: P.A. ADDI no se corta en P', () => {
+    const r = run('com.nu.production', 'Nu', 'Pago aprobado por $123.083,30 Pagaste en P.A. ADDI con tu cuenta de ahorros. Si tienes dudas contactanos via chat.');
+    expect(r.outcome).toBe('imported');
+    if (r.outcome === 'imported') expect(r.parsed.merchant).toBe('P.A. ADDI');
+  });
+  it('en tus movimientos no es un comercio', () => {
+    const r = run('com.nu.production', 'Nu', 'Compra aprobada de $100.000. Mira el detalle en tus movimientos.');
+    expect(r.outcome).toBe('imported');
+    if (r.outcome === 'imported') expect(r.parsed.merchant).toBeNull();
+  });
+});

@@ -27,6 +27,8 @@ async function loadSources(): Promise<NotificationSource[]> {
 const NOT_A_MOVEMENT = /tienes\s+un\s+pago\s+(?:pendiente\s+)?por|completa\s+tu\s+pago|rechazad|declinad|no\s+(?:fue|pudo)\s+(?:aprobad|procesad)|transacci[oó]n\s+fallida/i;
 const LOG_DAYS = 7;
 const LOG_MAX_ROWS = 500;
+/** Mismo evento avisado dos veces con distinto texto: mismo paquete, tipo y monto en esta ventana. */
+const TWIN_WINDOW_MS = 5 * 60_000;
 
 /** Minimización de datos: la bitácora de notificaciones no crece sin límite. */
 async function pruneLog(db: Awaited<ReturnType<typeof getDb>>): Promise<void> {
@@ -119,6 +121,14 @@ export async function ingestNotification(raw: RawNotification): Promise<IngestOu
   if (dup) { await log('duplicate', result.maskedText, result.dedupeHash, dup.id); return 'duplicate'; }
 
   const p = result.parsed;
+
+  const twin = await db.getFirstAsync<{ id: string }>(
+    `SELECT t.id FROM notifications_log n JOIN transactions t ON t.id = n.transaction_id
+      WHERE n.source_package=? AND n.outcome='imported' AND n.received_at BETWEEN ? AND ?
+        AND t.type=? AND t.amount=? AND t.deleted_at IS NULL LIMIT 1`,
+    [raw.packageName, raw.receivedAt - TWIN_WINDOW_MS, raw.receivedAt + TWIN_WINDOW_MS, p.type, p.amount],
+  );
+  if (twin) { await log('duplicate', result.maskedText, result.dedupeHash, twin.id); return 'duplicate'; }
 
   // Pago de tarjeta de crédito (p. ej. Nu: "Pagaste tu tarjeta de crédito").
   if (p.isCardPayment) {

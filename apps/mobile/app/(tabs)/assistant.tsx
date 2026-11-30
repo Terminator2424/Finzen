@@ -105,7 +105,7 @@ export default function Assistant() {
             </View>
           )}
           {messages.map((m, i) => (
-            <View key={i} style={{ alignSelf: m.role === 'user' ? 'flex-end' : 'flex-start', maxWidth: '88%' }}>
+            <View key={i} style={m.role === 'user' ? { alignSelf: 'flex-end', maxWidth: '88%' } : { alignSelf: 'flex-start', width: '88%' }}>
               <Card style={{ backgroundColor: m.role === 'user' ? colors.primary : colors.surface, borderColor: m.role === 'user' ? colors.primary : colors.border }}>
                 {m.role === 'user' ? <AppText color={colors.onPrimary}>{m.content}</AppText> : <AiMessage text={m.content} color={colors.text} />}
               </Card>
