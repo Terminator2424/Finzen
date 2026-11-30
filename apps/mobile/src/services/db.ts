@@ -111,6 +111,9 @@ async function open(): Promise<SQLite.SQLiteDatabase> {
     encrypted = true;
     return db;
   } catch (e) {
+    // Si ya existe una base cifrada con datos, nunca se cae a una vacia y sin cifrar: se muestra el error.
+    const info = await exists(SECURE_NAME);
+    if (info.exists && (info.size ?? 0) > 0) throw e;
     console.warn('Base cifrada no disponible; se usa la base sin cifrar', e);
     encrypted = false;
     return SQLite.openDatabaseAsync(LEGACY_NAME);
