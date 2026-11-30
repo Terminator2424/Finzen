@@ -101,8 +101,8 @@ export async function updateTransaction(id: string, t: NewTx): Promise<boolean> 
   
   await db.withTransactionAsync(async () => {
     const old = await db.getFirstAsync<{
-      type: TxType; amount: number; account_id: string | null; debt_id: string | null; status: TxStatus; payment_method: PaymentMethod; category_id: string | null;
-    }>('SELECT type, amount, account_id, debt_id, status, payment_method, category_id FROM transactions WHERE id=?', [id]);
+      type: TxType; amount: number; account_id: string | null; debt_id: string | null; status: TxStatus; payment_method: PaymentMethod; category_id: string | null; occurred_at: number;
+    }>('SELECT type, amount, account_id, debt_id, status, payment_method, category_id, occurred_at FROM transactions WHERE id=?', [id]);
     
     if (!old) { ok = false; return; }
 
@@ -143,7 +143,8 @@ export async function updateTransaction(id: string, t: NewTx): Promise<boolean> 
       account_id: finalAccountId,
       debt_id: useCard ? t.cardId! : null,
       payment_method: t.paymentMethod ?? 'unknown',
-      occurred_at: t.occurredAt ?? Date.now(),
+      occurred_at: t.occurredAt ?? old.occurred_at,
+      status: 'posted',
       updated_at: Date.now()
     });
 

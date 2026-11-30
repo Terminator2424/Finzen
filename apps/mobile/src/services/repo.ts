@@ -177,7 +177,7 @@ export async function reconcileAccountBalance(db: Db, accountId: string, newBala
     id: uid(),
     account_id: accountId,
     // Usamos 'cat_ingreso_otros' si el saldo subió (delta > 0) o 'cat_otros' si bajó
-    category_id: delta > 0 ? 'cat_ingreso_otros' : 'cat_otros',
+    category_id: delta > 0 ? 'cat_transferencia_in' : 'cat_transferencia', // categorias excluidas de ingresos/gastos del mes
     debt_id: null,
     type: delta > 0 ? 'income' : 'expense',
     amount: Math.abs(delta),

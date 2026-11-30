@@ -668,3 +668,63 @@ describe('asignar un gasto a una deuda', () => {
     expect((await getDebt(r.planId))!.balance).toBe(300_000 - insts[0]!.principal);
   });
 });
+describe('saldos: ediciones y ajustes', () => {
+  beforeEach(async () => { holder.db = await freshDb(); });
+
+  it('editar un movimiento conserva su fecha y no mueve el saldo dos veces', async () => {
+    const { accountId } = await setup();
+    const at = Date.now() - 15 * 86_400_000;
+    const id = await createTransaction({ type: 'expense', amount: 50_000, merchant: 'Tienda', categoryId: 'cat_otros', accountId, paymentMethod: 'debit', occurredAt: at });
+    expect((await listAccounts())[0]!.balance).toBe(950_000);
+    const { updateTransaction, getTransaction } = await import('./transactions');
+    expect(await updateTransaction(id, { type: 'expense', amount: 30_000, merchant: 'Tienda', categoryId: 'cat_otros', accountId, paymentMethod: 'debit' })).toBe(true);
+    expect((await listAccounts())[0]!.balance).toBe(970_000);
+    expect((await getTransaction(id))!.occurred_at).toBe(at);
+  });
+
+  it('ajustar saldo no cuenta como ingreso ni gasto del mes', async () => {
+    const { accountId } = await setup();
+    const { reconcileAccountBalance } = await import('./repo');
+    const db = holder.db;
+    await db.withTransactionAsync(() => reconcileAccountBalance(db, accountId, 1_200_000));
+    expect((await listAccounts())[0]!.balance).toBe(1_200_000);
+    const t = await monthTotals(monthKey());
+    expect(t.income).toBe(0);
+    expect(t.expense).toBe(0);
+  });
+
+  it('borrar una transferencia devuelve el saldo a las dos cuentas', async () => {
+    const { accountId } = await setup();
+    await addAccount({ name: 'Nequi', kind: 'wallet', balance: 0, currency: 'COP' });
+    const to = (await listAccounts()).find((a) => a.name === 'Nequi')!.id;
+    await createTransfer(accountId, to, 100_000);
+    const db = holder.db;
+    const leg = await db.getFirstAsync("SELECT id FROM transactions WHERE category_id='cat_transferencia'");
+    expect(await deleteTransaction(leg.id)).toBe(true);
+    const accs = await listAccounts();
+    expect(accs.find((a) => a.id === accountId)!.balance).toBe(1_000_000);
+    expect(accs.find((a) => a.id === to)!.balance).toBe(0);
+  });
+});
+
+describe('avisos duplicados con distinto texto', () => {
+  beforeEach(async () => { holder.db = await freshDb(); });
+  const t0 = Math.floor(Date.now() / 60_000) * 60_000;
+
+  it('mismo monto y tipo en 5 minutos es el mismo evento', async () => {
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 500_000, currency: 'COP' });
+    const a = { packageName: 'com.nu.production', title: 'Nu', text: 'Pago aprobado por $120.869,00 Pagaste en TIENDA XYZ con tu cuenta de ahorros.', receivedAt: t0 };
+    const b = { packageName: 'com.nu.production', title: 'Nu', text: 'Pagaste $120.869 en TIENDA XYZ', receivedAt: t0 + 3 * 60_000 };
+    expect(await ingestNotification(a)).toBe('imported');
+    expect(await ingestNotification(b)).toBe('duplicate');
+    expect((await listAccounts())[0]!.balance).toBe(500_000 - 120_869);
+  });
+
+  it('el mismo monto fuera de la ventana sí se importa', async () => {
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 500_000, currency: 'COP' });
+    const a = { packageName: 'com.nu.production', title: 'Nu', text: 'Pago aprobado por $120.869,00 Pagaste en TIENDA XYZ con tu cuenta de ahorros.', receivedAt: t0 };
+    const b = { packageName: 'com.nu.production', title: 'Nu', text: 'Pagaste $120.869 en OTRA TIENDA', receivedAt: t0 + 20 * 60_000 };
+    expect(await ingestNotification(a)).toBe('imported');
+    expect(await ingestNotification(b)).toBe('imported');
+  });
+});
