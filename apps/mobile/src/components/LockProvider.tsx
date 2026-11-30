@@ -69,7 +69,7 @@ export function LockProvider({ initial, children }: { initial: LockPrefs; childr
         console.warn("Aviso: No se pudo modificar el bloqueo de pantalla.", error);
       }
     };
-    toggleScreenCapture();
+    void toggleScreenCapture();
   }, [prefs.secureScreen]);
 
   const updatePrefs = useCallback(async (patch: Partial<LockPrefs>) => {
@@ -98,7 +98,7 @@ function LockScreen({ biometric, onUnlock }: { biometric: boolean; onUnlock: () 
   const [msg, setMsg] = useState('');
   const busy = useRef(false);
   const [len, setLen] = useState(6);
-  useEffect(() => { pinLength().then(setLen); }, []);
+  useEffect(() => { void pinLength().then(setLen); }, []);
 
   const tryBiometric = useCallback(async () => {
     if (!biometric || !(await biometricAvailable())) return;

@@ -63,7 +63,7 @@ export async function saveAiConfig(c: AiConfig): Promise<void> {
   assertSafeOllamaUrl(c.ollamaUrl.trim());
   await setSetting('ai_provider', c.provider, 'device');
   await setSetting('ai_gemini_model', cleanModelName(c.geminiModel), 'device');
-  await setSetting('ai_ollama_url', c.ollamaUrl.trim().replace(/\/+$/, ''), 'device');
+  await setSetting('ai_ollama_url', c.ollamaUrl.trim().replace(/\/$/, ''), 'device');
   await setSetting('ai_ollama_model', c.ollamaModel.trim() || 'llama3.2', 'device');
 }
 

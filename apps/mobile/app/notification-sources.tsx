@@ -49,10 +49,10 @@ export default function NotificationSources() {
 
   useEffect(() => {
     syncWhitelist().catch(() => {});
-    ensureListenerAlive();
+    void ensureListenerAlive();
     load();
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') { ensureListenerAlive(); load(); }
+      if (s === 'active') { void ensureListenerAlive(); load(); }
     });
     const t = setInterval(() => { setHealth(getHealth()); setSeen(NotificationListener.seenPackages()); }, 3000);
     return () => { sub.remove(); clearInterval(t); NotificationListener.setLearningMode(false); };

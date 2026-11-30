@@ -18,7 +18,7 @@ export default function Transfer() {
   const [amount, setAmount] = useState('');
   const [saving, setSaving] = useState(false);
   const [ownerName, setOwnerName] = useState('');
-  useEffect(() => { getSetting('owner_name').then((n) => setOwnerName(n ?? '')); }, []);
+  useEffect(() => { void getSetting('owner_name').then((n) => setOwnerName(n ?? '')); }, []);
   const saveName = async () => {
     await setSetting('owner_name', ownerName.trim(), 'device');
     Alert.alert('Listo', ownerName.trim() ? 'Nombre guardado en este celular.' : 'Nombre borrado: las transferencias ya no se emparejan solas.');

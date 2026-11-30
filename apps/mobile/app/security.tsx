@@ -17,7 +17,7 @@ export default function Security() {
   const [pin2, setPin2] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
 
-  useEffect(() => { hasPin().then(setPinSet); biometricAvailable().then(setBio); }, []);
+  useEffect(() => { void hasPin().then(setPinSet); void biometricAvailable().then(setBio); }, []);
 
   const savePin = async () => {
     if (!/^\d{4,6}$/.test(pin1)) return setMsg('El PIN debe tener de 4 a 6 números.');

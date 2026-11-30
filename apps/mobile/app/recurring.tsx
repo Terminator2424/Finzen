@@ -19,7 +19,7 @@ export default function RecurringScreen() {
 
   const save = async () => {
     const v = parseDigits(amount);
-    const d = parseInt(day, 10);
+    const d = Number.parseInt(day, 10);
     if (!name.trim() || !v || !d || d < 1 || d > 31) {
       Alert.alert('Datos inválidos', 'Asegúrate de poner un nombre, un monto mayor a 0 y un día del 1 al 31.');
       return;

@@ -14,7 +14,7 @@ export default function Budgets() {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       const all = (await listCategories()).filter((c) => !c.parent_id && c.kind === 'expense' && c.id !== 'cat_deudas');
       const amounts = await budgetAmounts();
       setCats(all);

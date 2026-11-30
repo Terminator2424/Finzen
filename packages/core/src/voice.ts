@@ -58,12 +58,13 @@ export function parseSpokenExpense(speech: string): SpokenTx {
 
   // Racha numérica más larga (la que más tokens tenga).
   let best: { start: number; end: number } | null = null;
-  for (let i = 0; i < tokens.length; i++) {
-    if (!isNumToken(tokens[i]!) || tokens[i] === 'y') continue;
+  let i = 0;
+  while (i < tokens.length) {
+    if (!isNumToken(tokens[i]!) || tokens[i] === 'y') { i++; continue; }
     let j = i;
     while (j < tokens.length && isNumToken(tokens[j]!)) j++;
     if (!best || j - i > best.end - best.start) best = { start: i, end: j };
-    i = j - 1;
+    i = j;
   }
 
   const type = INCOME_RE.test(norm) ? 'income' : 'expense';

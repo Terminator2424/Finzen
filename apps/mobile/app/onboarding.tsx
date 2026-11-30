@@ -72,7 +72,7 @@ function AssetsStep({ onBack, onNext }: { onBack: () => void; onNext: () => void
   const [kind, setKind] = useState<AccountKind>('savings');
   const [amount, setAmount] = useState('');
 
-  const reload = useCallback(() => { listAccounts().then(setItems); }, []);
+  const reload = useCallback(() => { void listAccounts().then(setItems); }, []);
   useEffect(reload, [reload]);
 
   const add = async () => {
@@ -125,7 +125,7 @@ function LiabilitiesStep({ onBack, onNext }: { onBack: () => void; onNext: () =>
   const [cut, setCut] = useState('');
   const isCard = kind === 'credit_card';
 
-  const reload = useCallback(() => { listDebts().then(setItems); }, []);
+  const reload = useCallback(() => { void listDebts().then(setItems); }, []);
   useEffect(reload, [reload]);
 
   const add = async () => {
@@ -185,7 +185,7 @@ function LiabilitiesStep({ onBack, onNext }: { onBack: () => void; onNext: () =>
 function Summary({ onBack, onFinish }: { onBack: () => void; onFinish: () => void }) {
   const { colors } = useTheme();
   const [nw, setNw] = useState<NetWorth | null>(null);
-  useEffect(() => { getNetWorth().then(setNw); }, []);
+  useEffect(() => { void getNetWorth().then(setNw); }, []);
   if (!nw) return null;
   return (
     <View style={{ gap: 14 }}>

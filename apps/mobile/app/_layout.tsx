@@ -47,10 +47,10 @@ function ThemedStack() {
 function useBackgroundServices() {
   useEffect(() => {
     const stopBridge = startListenerBridge();          // lee notificaciones capturadas por el servicio nativo
-    rescheduleReminders();                              // avisos de cuotas y pagos de tarjeta
-    autoSync();                                         // sincroniza si el usuario conectó Supabase
+    void rescheduleReminders();                              // avisos de cuotas y pagos de tarjeta
+    void autoSync();                                         // sincroniza si el usuario conectó Supabase
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') { rescheduleReminders(); autoSync(); }
+      if (s === 'active') { void rescheduleReminders(); void autoSync(); }
     });
     return () => { stopBridge(); sub.remove(); };
   }, []);
@@ -68,7 +68,7 @@ export default function RootLayout() {
   // Arranque: abrir BD (aplica migraciones) y leer tema y bloqueo antes de pintar,
   // así no hay parpadeo con la paleta por defecto ni un instante sin bloqueo.
   useEffect(() => {
-    (async () => {
+    void (async () => {
       try {
         await getDb();
         cleanTempFiles(); // borra restos de exportaciones, extractos y fotos de sesiones anteriores

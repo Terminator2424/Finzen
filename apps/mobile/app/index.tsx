@@ -6,7 +6,7 @@ import { getSetting } from '../src/services/repo';
 export default function Index() {
   const [target, setTarget] = useState<'/onboarding' | '/(tabs)' | null>(null);
   useEffect(() => {
-    getSetting('onboarded').then((v) => setTarget(v === '1' ? '/(tabs)' : '/onboarding'));
+    void getSetting('onboarded').then((v) => setTarget(v === '1' ? '/(tabs)' : '/onboarding'));
   }, []);
   return target ? <Redirect href={target} /> : null;
 }

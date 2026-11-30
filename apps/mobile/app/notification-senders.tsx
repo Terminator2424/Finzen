@@ -93,7 +93,7 @@ export default function NotificationSenders() {
           Un remitente es la primera palabra del título del aviso.
         </AppText>
 
-        {Object.keys(rules).sort().map((pkg) => (
+        {Object.keys(rules).sort((a, b) => a.localeCompare(b)).map((pkg) => (
           <Card key={pkg}>
             <AppText variant="subtitle">{LABEL[pkg] ?? pkg}</AppText>
             {(rules[pkg] ?? []).length === 0 ? (

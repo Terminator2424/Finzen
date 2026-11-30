@@ -74,7 +74,7 @@ export async function exportTransactionsCsv(): Promise<number> {
   // csvCell neutraliza fórmulas (=, +, -, @) para evitar inyección de fórmulas al abrir en Excel.
   const lines = rows.map((r) =>
     [new Date(r.occurred_at).toISOString().slice(0, 10), r.merchant, r.cat, r.type === 'income' ? 'Ingreso' : 'Gasto', r.amount, r.payment_method, r.note]
-      .map(csvCell).join(','),
+      .map((c) => csvCell(c)).join(','),
   );
   await shareText(`finzen-movimientos-${new Date().toISOString().slice(0, 10)}.csv`, '﻿' + [head.join(','), ...lines].join('\n'), 'text/csv');
   return rows.length;

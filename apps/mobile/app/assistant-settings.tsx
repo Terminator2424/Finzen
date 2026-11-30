@@ -18,7 +18,7 @@ export default function AssistantSettings() {
   const [err, setErr] = useState<string | null>(null);
   const [tech, setTech] = useState<string | null>(null);
 
-  useEffect(() => { getAiConfig().then(setCfg); getGeminiKey().then((k) => setKey(k ?? '')); }, []);
+  useEffect(() => { void getAiConfig().then(setCfg); void getGeminiKey().then((k) => setKey(k ?? '')); }, []);
   if (!cfg) return null;
   const set = (p: Partial<AiConfig>) => { setCfg({ ...cfg, ...p }); setMsg(null); setErr(null); setTech(null); };
 

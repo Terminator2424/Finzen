@@ -26,8 +26,7 @@ jobs:
           java-version: '17'
 
       - name: 4. Instalar dependencias
-        run: npm ci
-
+        run: npm ci --ignore-scripts
       - name: 5. Generar la carpeta nativa
         working-directory: ./apps/mobile
         run: npx expo prebuild --platform android --clean --no-install

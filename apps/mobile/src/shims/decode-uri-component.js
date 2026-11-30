@@ -21,7 +21,7 @@ module.exports = function decodeUriComponent(encoded) {
       } catch (_e) {
         // La racha no es UTF-8 válido: se decodifica byte a byte lo que sea ASCII y se deja el resto.
         return run.replace(/%[0-9A-Fa-f]{2}/g, function (b) {
-          var code = parseInt(b.slice(1), 16);
+          var code = Number.parseInt(b.slice(1), 16);
           return code < 0x80 ? String.fromCharCode(code) : b;
         });
       }

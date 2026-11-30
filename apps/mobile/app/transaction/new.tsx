@@ -57,7 +57,7 @@ export default function NewTransaction() {
 
   useEffect(() => {
     if (!isEditing) return;
-    getTransaction(params.id!).then(tx => {
+    void getTransaction(params.id!).then(tx => {
       if (!tx) return;
       setMode(tx.type);
       setAmount(groupDigits(String(tx.amount)));
@@ -72,8 +72,8 @@ export default function NewTransaction() {
   useEffect(() => {
     if (mode !== 'debt' || !params.pkg) return;
     let alive = true;
-    findCardsForApp(params.pkg).then((c) => { if (alive && c.length === 1) setDebtId((cur) => cur ?? c[0]!.id); });
-    findAccountForApp(params.pkg).then((a) => { if (alive && a) setDebtAccount((cur) => cur ?? a); });
+    void findCardsForApp(params.pkg).then((c) => { if (alive && c.length === 1) setDebtId((cur) => cur ?? c[0]!.id); });
+    void findAccountForApp(params.pkg).then((a) => { if (alive && a) setDebtAccount((cur) => cur ?? a); });
     return () => { alive = false; };
   }, [mode, params.pkg]);
 
@@ -86,7 +86,7 @@ export default function NewTransaction() {
   useEffect(() => {
     if (userPickedCategory || !merchant.trim() || type !== 'expense' || mode === 'debt') return;
     let alive = true;
-    suggestCategory(merchant).then((id) => { if (alive && id) setCategoryId(id); });
+    void suggestCategory(merchant).then((id) => { if (alive && id) setCategoryId(id); });
     return () => { alive = false; };
   }, [merchant, userPickedCategory, type, mode]);
 

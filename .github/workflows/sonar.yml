@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci || npm install
+      - run: npm ci --ignore-scripts
       - name: Tests con cobertura
         run: npm run test --workspaces --if-present -- --coverage --coverage.reporter=lcov
       - uses: sonarsource/sonarqube-scan-action@v5
