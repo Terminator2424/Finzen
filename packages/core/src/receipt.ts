@@ -26,7 +26,7 @@ export function parseReceiptText(text: string): ParsedReceipt {
   // Total: la última línea con "total" que no sea subtotal; si no hay, el monto más grande.
   let amount: number | null = null;
   for (const line of lines) {
-    if (/\btotal\b/i.test(line) && !/sub\s*-?\s*total/i.test(line)) {
+    if (/\btotal\b/i.test(line) && !/sub[\s-]{0,3}total/i.test(line)) {
       const a = amountsIn(line);
       if (a.length) amount = Math.max(...a);
     }
