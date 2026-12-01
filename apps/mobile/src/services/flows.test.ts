@@ -783,3 +783,58 @@ describe('mantenimiento: sin cuenta, duplicados y papelera', () => {
     expect(await m.listTrash()).toHaveLength(0);
   });
 });
+describe('mantenimiento: sin cuenta, duplicados y papelera', () => {
+  beforeEach(async () => { holder.db = await freshDb(); });
+  const t0 = Date.now() - 3_600_000;
+  const gasto = { packageName: 'com.nequi.MobileApp', title: 'Nequi', text: 'Pagaste $18.500 en Tienda D1 con tu cuenta. Saldo $420.000', receivedAt: t0 };
+
+  it('asignar sin cuenta: suma al saldo', async () => {
+    const m = await import('./maintenance');
+    expect(await ingestNotification(gasto)).toBe('imported');
+    const groups = await m.listUnassignedGroups();
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ pkg: 'com.nequi.MobileApp', count: 1, net: -18_500 });
+    await addAccount({ name: 'Billetera', kind: 'wallet', balance: 100_000, currency: 'COP' });
+    const acc = (await listAccounts())[0]!.id;
+    expect(await m.assignUnassigned(acc, { moveBalance: true })).toBe(1);
+    expect((await listAccounts())[0]!.balance).toBe(81_500);
+    expect(await m.listUnassignedGroups()).toHaveLength(0);
+  });
+
+  it('asignar sin cuenta: solo asignar no mueve el saldo', async () => {
+    const m = await import('./maintenance');
+    await ingestNotification(gasto);
+    await addAccount({ name: 'Billetera', kind: 'wallet', balance: 100_000, currency: 'COP' });
+    const acc = (await listAccounts())[0]!.id;
+    expect(await m.assignUnassigned(acc, { moveBalance: false })).toBe(1);
+    expect((await listAccounts())[0]!.balance).toBe(100_000);
+  });
+
+  it('detecta duplicados cercanos y se pueden borrar o descartar', async () => {
+    const m = await import('./maintenance');
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 500_000, currency: 'COP' });
+    const accountId = (await listAccounts())[0]!.id;
+    const base = { type: 'expense' as const, amount: 120_869, categoryId: 'cat_otros', accountId, paymentMethod: 'debit' as const, source: 'notification' as const };
+    await createTransaction({ ...base, merchant: 'P', occurredAt: t0 });
+    await createTransaction({ ...base, merchant: null, occurredAt: t0 + 4 * 60_000 });
+    const pairs = await m.findDuplicates();
+    expect(pairs).toHaveLength(1);
+    await m.dismissDuplicate(pairs[0]!.key);
+    expect(await m.findDuplicates()).toHaveLength(0);
+    expect(await m.deleteDuplicate(pairs[0]!.b.id)).toBe(true);
+    expect((await listAccounts())[0]!.balance).toBe(500_000 - 120_869);
+  });
+
+  it('la papelera restaura un movimiento y su saldo', async () => {
+    const m = await import('./maintenance');
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 100_000, currency: 'COP' });
+    const accountId = (await listAccounts())[0]!.id;
+    const id = await createTransaction({ type: 'expense', amount: 30_000, merchant: 'Tienda', categoryId: 'cat_otros', accountId, paymentMethod: 'debit' });
+    expect(await deleteTransaction(id)).toBe(true);
+    expect((await listAccounts())[0]!.balance).toBe(100_000);
+    expect((await m.listTrash()).map((r) => r.id)).toEqual([id]);
+    expect(await m.restoreTransaction(id)).toBe(true);
+    expect((await listAccounts())[0]!.balance).toBe(70_000);
+    expect(await m.listTrash()).toHaveLength(0);
+  });
+});
