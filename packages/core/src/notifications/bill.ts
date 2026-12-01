@@ -14,8 +14,8 @@ export interface BillNotice {
 
 const BILL_RE = /ya\s+generamos\s+tu\s+factura|tu\s+factura\s+(?:de|est[aá]|ya)|factura\s+(?:disponible|generada)/i;
 const PAID_RE = /\b(?:pagaste|recibimos\s+tu\s+pago|pago\s+recibido|pago\s+exitoso)\b/i;
-const AMOUNT_RE = /\$\s*(\d[\d.,]*\d|\d)/;
-const DUE_RE = /l[ií]mite\s+de\s+pago\s*:?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i;
+const AMOUNT_RE = /\$\s{0,3}(\d(?:[\d.,]{0,18}\d)?)/;
+const DUE_RE = /l[ií]mite\s+de\s+pago[\s:]{0,4}(\d{1,2})\/(\d{1,2})\/(\d{4})/i;
 const PERIOD_RE = /factura\s+de\s+([a-záéíóúñ]+)/i;
 
 export function parseBillNotice(text: string): BillNotice | null {
