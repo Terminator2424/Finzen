@@ -838,3 +838,65 @@ describe('mantenimiento: sin cuenta, duplicados y papelera', () => {
     expect(await m.listTrash()).toHaveLength(0);
   });
 });
+describe('buscar, comparar y gastos inusuales', () => {
+  beforeEach(async () => { holder.db = await freshDb(); });
+  const DAY = 86_400_000;
+
+  it('busca por texto y por tipo en todos los meses', async () => {
+    const m = await import('./insights');
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 1_000_000, currency: 'COP' });
+    const accountId = (await listAccounts())[0]!.id;
+    const base = { categoryId: 'cat_otros', accountId, paymentMethod: 'debit' as const };
+    await createTransaction({ ...base, type: 'expense', amount: 10_000, merchant: 'Tienda D1', occurredAt: Date.now() - 80 * DAY });
+    await createTransaction({ ...base, type: 'expense', amount: 20_000, merchant: 'Rappi', occurredAt: Date.now() - DAY });
+    await createTransaction({ ...base, type: 'income', amount: 50_000, merchant: 'Salario tienda', occurredAt: Date.now() - 2 * DAY });
+    expect((await m.searchTransactions({ text: 'TIENDA' })).map((r) => r.amount).sort()).toEqual([10_000, 50_000]);
+    expect(await m.searchTransactions({ text: 'tienda', type: 'income' })).toHaveLength(1);
+    expect(await m.searchTransactions({ text: '100%' })).toHaveLength(0);
+    expect(await m.searchTransactions({ accountId })).toHaveLength(3);
+  });
+
+  it('compara el mes con el anterior y calcula variaciones', async () => {
+    const m = await import('./insights');
+    const { addMonthKey } = await import('@finzen/core');
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 1_000_000, currency: 'COP' });
+    const accountId = (await listAccounts())[0]!.id;
+    const now = new Date();
+    const prevMid = new Date(now.getFullYear(), now.getMonth() - 1, 15, 12).getTime();
+    const base = { categoryId: 'cat_otros', accountId, paymentMethod: 'debit' as const, type: 'expense' as const };
+    await createTransaction({ ...base, amount: 100_000, merchant: 'A', occurredAt: prevMid });
+    await createTransaction({ ...base, amount: 150_000, merchant: 'B' });
+    const cmp = await m.compareMonths(monthKey());
+    expect(cmp.previousMonth).toBe(addMonthKey(monthKey(), -1));
+    expect(cmp.current.expense).toBe(150_000);
+    expect(cmp.previous.expense).toBe(100_000);
+    expect(cmp.categories[0]).toMatchObject({ current: 150_000, previous: 100_000, delta: 50_000 });
+    expect(m.pctChange(150_000, 100_000)).toBe(50);
+    expect(m.pctChange(5, 0)).toBeNull();
+  });
+
+  it('marca un gasto muy superior a tu promedio y no marca los normales', async () => {
+    const m = await import('./insights');
+    await addAccount({ name: 'Nu', kind: 'savings', balance: 5_000_000, currency: 'COP' });
+    const accountId = (await listAccounts())[0]!.id;
+    const base = { categoryId: 'cat_otros', accountId, paymentMethod: 'debit' as const, type: 'expense' as const };
+    for (let i = 0; i < 12; i++) await createTransaction({ ...base, amount: 10_000, merchant: 'Cafe', occurredAt: Date.now() - (20 + i * 4) * DAY });
+    await createTransaction({ ...base, amount: 200_000, merchant: 'Compra grande', occurredAt: Date.now() - DAY });
+    await createTransaction({ ...base, amount: 15_000, merchant: 'Normal', occurredAt: Date.now() - DAY });
+    const odd = await m.unusualExpenses();
+    expect(odd).toHaveLength(1);
+    expect(odd[0]).toMatchObject({ merchant: 'Compra grande', amount: 200_000, average: 10_000 });
+  });
+
+  it('sin historial suficiente no hay alertas; cuenta pendientes y lee la bitacora', async () => {
+    const m = await import('./insights');
+    const mt = await import('./maintenance');
+    expect(await m.unusualExpenses()).toEqual([]);
+    expect(await mt.cleanupCounts()).toEqual({ unassigned: 0, duplicates: 0, trash: 0 });
+    await addAccount({ name: 'Nequi', kind: 'wallet', balance: 0, currency: 'COP' });
+    await ingestNotification({ packageName: 'com.nequi.MobileApp', title: 'Nequi', text: 'Pagaste $18.500 en Tienda D1 con tu cuenta.', receivedAt: Date.now() - 3_600_000 });
+    const log = await mt.recentNotificationLog(5);
+    expect(log.length).toBeGreaterThan(0);
+    expect(log[0]!.outcome).toBe('imported');
+  });
+});

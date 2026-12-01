@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { addMonthKey, monthKey } from '@finzen/core';
 import { AppText, Card, Chip } from '../../src/components/ui';
 import { useFocusData } from '../../src/hooks/useFocusData';
+import { searchTransactions } from '../../src/services/insights';
 import { cleanupCounts } from '../../src/services/maintenance';
 import { deleteTransaction, listTransactions, monthTotals, type MonthTotals, type TxRow } from '../../src/services/transactions';
 import { useTheme } from '../../src/theme/ThemeProvider';
@@ -20,13 +21,16 @@ export default function Transactions() {
   const { colors } = useTheme();
   const router = useRouter();
   const [month, setMonth] = useState(monthKey());
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState<'all' | 'expense' | 'income'>('all');
+  const filtering = query.trim().length > 0 || kind !== 'all';
   const [data, reload] = useFocusData<{ rows: TxRow[]; totals: MonthTotals }>(
-    async () => ({ rows: await listTransactions({ month }), totals: await monthTotals(month) }),
+    async () => ({ rows: filtering ? await searchTransactions({ text: query, ...(kind === 'all' ? {} : { type: kind }), limit: 200 }) : await listTransactions({ month }), totals: await monthTotals(month) }),
     { rows: [], totals: { income: 0, expense: 0, debtPayments: 0 } },
   );
   const [counts, reloadCounts] = useFocusData(cleanupCounts, { unassigned: 0, duplicates: 0, trash: 0 });
   // Al cambiar de mes se recarga (useFocusData solo recarga al enfocar).
-  React.useEffect(reload, [month, reload]);
+  React.useEffect(reload, [month, query, kind, reload]);
 
   const canNext = month < monthKey();
   const balance = data.totals.income - data.totals.expense;
@@ -48,6 +52,18 @@ export default function Transactions() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: 110 }}>
         <AppText variant="title">Movimientos</AppText>
+
+        <TextInput
+          value={query} onChangeText={setQuery} placeholder="Buscar por comercio, nota o categoría…" placeholderTextColor={colors.textSecondary}
+          autoCorrect={false} returnKeyType="search"
+          style={{ color: colors.text, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, backgroundColor: colors.surface }}
+        />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="Todos" selected={kind === 'all'} onPress={() => setKind('all')} />
+          <Chip label="Gastos" selected={kind === 'expense'} onPress={() => setKind('expense')} />
+          <Chip label="Ingresos" selected={kind === 'income'} onPress={() => setKind('income')} />
+        </View>
+        {filtering && <AppText variant="caption" color={colors.textSecondary}>Buscando en todos los meses ({data.rows.length} resultado(s)).</AppText>}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Pressable onPress={() => setMonth(addMonthKey(month, -1))} hitSlop={12} accessibilityLabel="Mes anterior">
@@ -78,6 +94,7 @@ export default function Transactions() {
           <Chip label={withCount('Sin cuenta', counts.unassigned)} selected={counts.unassigned > 0} onPress={() => router.push('/unassigned')} />
           <Chip label={withCount('Duplicados', counts.duplicates)} selected={counts.duplicates > 0} onPress={() => router.push('/duplicates')} />
           <Chip label="Papelera" selected={false} onPress={() => router.push('/trash')} />
+          <Chip label="Comparar meses" selected={false} onPress={() => router.push('/compare')} />
         </View>
 
         {data.rows.length === 0 && <AppText color={colors.textSecondary}>Sin movimientos en este mes.</AppText>}
