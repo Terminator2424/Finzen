@@ -45,3 +45,8 @@ Auditoria_FinZen_*.txt
 Auditoria_FinZen*.txt
 
 finzen-dump.txt
+
+/app.json
+/eas.json
+/apply.ps1
+finzen-dump.txt
