@@ -3,9 +3,9 @@ import { Alert, ScrollView, Switch, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, Card, Chip, Field, ScreenHeader } from '../src/components/ui';
-import { CONFIRM_KEY, confirmationsOn } from '../src/services/autoNotify';
+import { CONFIRM_KEY, HIDE_KEY, confirmationsOn } from '../src/services/autoNotify';
 import { setSenderRules } from '../src/services/listenerHealth';
-import { setSetting } from '../src/services/repo';
+import { getSetting, setSetting } from '../src/services/repo';
 import { forNative, getSenderRules, normalizeSender, resetSenderRules, saveSenderRules } from '../src/services/senderRules';
 import { useTheme } from '../src/theme/ThemeProvider';
 
@@ -19,10 +19,12 @@ export default function NotificationSenders() {
   const [rules, setRules] = useState<Record<string, string[]>>({});
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [confirm, setConfirm] = useState(true);
+  const [hide, setHide] = useState(false);
 
   const load = useCallback(async () => {
     setRules(await getSenderRules());
     setConfirm(await confirmationsOn());
+    setHide((await getSetting(HIDE_KEY)) === '1');
   }, []);
   useFocusEffect(useCallback(() => { load().catch(() => {}); }, [load]));
 
@@ -65,6 +67,11 @@ export default function NotificationSenders() {
     },
   ]);
 
+  const toggleHide = async (v: boolean) => {
+    setHide(v);
+    await setSetting(HIDE_KEY, v ? '1' : '0', 'device');
+  };
+
   const toggleConfirm = async (v: boolean) => {
     setConfirm(v);
     await setSetting(CONFIRM_KEY, v ? '1' : '0', 'device');
@@ -85,6 +92,18 @@ export default function NotificationSenders() {
               </AppText>
             </View>
             <Switch value={confirm} onValueChange={toggleConfirm} />
+          </View>
+        </Card>
+
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <AppText>Ocultar el monto en el aviso</AppText>
+              <AppText variant="caption" color={colors.textSecondary}>
+                El aviso dice solo "Movimiento registrado". Útil si no quieres que el monto se vea en la pantalla bloqueada.
+              </AppText>
+            </View>
+            <Switch value={hide} onValueChange={toggleHide} />
           </View>
         </Card>
 

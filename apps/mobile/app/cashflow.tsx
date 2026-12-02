@@ -21,7 +21,7 @@ export default function CashflowScreen() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
         <ScreenHeader title="Flujo de caja" />
         <AppText color={colors.textSecondary}>
-          Proyección con el saldo de tus cuentas, tus gastos fijos y las cuotas pendientes. No incluye gastos variables ni ingresos futuros.
+          Proyección con el saldo de tus cuentas, tus gastos fijos, las cuotas pendientes y tus ingresos fijos (Planear → Ingresos fijos). No incluye gastos variables.
         </AppText>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}><Button label={days === 30 ? '● 30 días' : '30 días'} onPress={() => setDays(30)} /></View>

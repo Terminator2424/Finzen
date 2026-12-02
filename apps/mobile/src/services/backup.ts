@@ -115,6 +115,7 @@ export async function restoreBackup(fileText: string, passphrase?: string): Prom
     await db.runAsync('DELETE FROM net_worth_snapshots');
     await db.runAsync("DELETE FROM settings WHERE scope='user'");
     await db.runAsync('DELETE FROM sync_queue');
+    await db.runAsync('UPDATE notifications_log SET transaction_id = NULL');
 
     for (const t of [...USER_TABLES, 'net_worth_snapshots'] as string[]) {
       const cols = new Set((await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name));

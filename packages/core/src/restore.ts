@@ -10,13 +10,24 @@
  *  - Tamaño y número de filas acotados (evita agotar la memoria).
  *  - Todo valor se escribe con parámetros; los nombres de columna se filtran contra el esquema.
  */
-export const RESTORABLE_SETTINGS = ['palette', 'mode', 'onboarded'] as const;
+export const RESTORABLE_SETTINGS = ['palette', 'mode', 'onboarded', 'challenge52', 'budget_carryover'] as const;
 export const MAX_BACKUP_CHARS = 30_000_000;
 export const MAX_BACKUP_ROWS = 200_000;
 
 export interface SettingRow { key: string; value: string; updated_at?: number }
 
 /** Deja solo los ajustes permitidos y fuerza su ámbito a 'user'. */
+function validChallenge(v: string): boolean {
+  if (v.length > 2000) return false;
+  try {
+    const p = JSON.parse(v) as { base?: unknown; done?: unknown };
+    return typeof p.base === 'number' && Number.isFinite(p.base) && p.base > 0 && p.base <= 1e9
+      && Array.isArray(p.done) && p.done.length <= 52 && p.done.every((w) => Number.isInteger(w) && w >= 1 && w <= 52);
+  } catch {
+    return false;
+  }
+}
+
 export function filterRestoredSettings(rows: unknown): { key: string; value: string; scope: 'user'; updated_at: number }[] {
   if (!Array.isArray(rows)) return [];
   const out: { key: string; value: string; scope: 'user'; updated_at: number }[] = [];
@@ -26,6 +37,8 @@ export function filterRestoredSettings(rows: unknown): { key: string; value: str
     if (r.key === 'palette' && !['purple', 'blue'].includes(r.value)) continue;
     if (r.key === 'mode' && !['light', 'dark', 'auto'].includes(r.value)) continue;
     if (r.key === 'onboarded' && r.value !== '1') continue;
+    if (r.key === 'budget_carryover' && r.value !== '0' && r.value !== '1') continue;
+    if (r.key === 'challenge52' && !validChallenge(r.value)) continue;
     out.push({ key: r.key, value: r.value, scope: 'user', updated_at: Number.isFinite(r.updated_at) ? Number(r.updated_at) : Date.now() });
   }
   return out;

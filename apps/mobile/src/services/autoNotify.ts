@@ -5,6 +5,7 @@ import { formatCOP } from '../utils/format';
 
 const CATEGORY = 'finzen_undo';
 export const CONFIRM_KEY = 'confirm_notifications';
+export const HIDE_KEY = 'confirm_hide_amount';
 const HANDLED_KEY = 'last_undo_handled';
 
 export async function confirmationsOn(): Promise<boolean> {
@@ -14,9 +15,10 @@ export async function confirmationsOn(): Promise<boolean> {
 /** Avisa de lo que FinZen registró solo, con botón Deshacer (máximo 3 por pasada). */
 export async function announceAuto(items: AutoTx[]): Promise<void> {
   if (items.length === 0 || !(await confirmationsOn())) return;
+  const hide = (await getSetting(HIDE_KEY)) === '1';
   for (const t of items.slice(0, 3)) {
     try {
-      const body = `${formatCOP(t.amount)}${t.merchant ? ` · ${t.merchant}` : ''}${t.account ? ` · ${t.account}` : ''}`;
+      const body = hide ? 'Movimiento registrado. Abre FinZen para ver el detalle o deshacerlo.' : `${formatCOP(t.amount)}${t.merchant ? ` · ${t.merchant}` : ''}${t.account ? ` · ${t.account}` : ''}`;
       await Notifications.scheduleNotificationAsync({
         content: {
           title: t.type === 'income' ? 'Ingreso registrado' : 'Gasto registrado',

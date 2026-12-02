@@ -9,6 +9,8 @@ FinZen es una aplicación móvil de finanzas personales para Android, diseñada 
 
 Versión actual: 1.0.0. Licencia MIT.
 
+Incluye más de 40 herramientas financieras en Ajustes → Herramientas financieras: presupuestos sugeridos, flujo de caja a 30/60 días con ingresos fijos, metas de ahorro con cuenta real, simulador de crédito, nómina colombiana, gastos hormiga, fondo de emergencia, lista de deseos y más.
+
 ## Contenido
 
 *   [Funciones](#funciones)
@@ -168,7 +170,7 @@ Si mueves dinero entre dos cuentas tuyas (por ejemplo, de Nu a Nequi), cada app 
 *   **Abonos automáticos.** El abono por notificación solo aplica a tarjetas de crédito. Las cuotas de planes se marcan por su valor (con un peso de margen) y solo si hay una única deuda candidata.
 *   **Planes con calendario de cuotas** no admiten ajustar el saldo suelto; se marca la cuota como pagada.
 *   **Me deben y ajustes de deuda son locales:** no se sincronizan con la nube (sí entran en el respaldo cifrado). Los pagos detectados solo miran ingresos de los últimos 7 días (la bitácora de notificaciones se poda a los 7 días), y borrar el ingreso aceptado no reabre el cobro.
-*   **Las confirmaciones muestran el monto** en la pantalla bloqueada. Se pueden apagar en Remitentes y avisos.
+*   **Las confirmaciones muestran el monto** en la pantalla bloqueada. Se pueden apagar, o dejar sin el monto, en Remitentes y avisos.
 *   **El modo demo** solo se carga con la base de datos vacía.
 *   **El respaldo es el único seguro.** La clave de cifrado vive en el Keystore del celular: si pierdes el teléfono o desinstalas la app sin respaldo, los datos no se recuperan. El CSV no está cifrado.
 *   **La IA es opcional** y depende de los límites y del estado de la API del proveedor.
@@ -178,7 +180,7 @@ Si mueves dinero entre dos cuentas tuyas (por ejemplo, de Nu a Nequi), cada app 
 Monorepo con NPM Workspaces:
 
 *   `packages/core`: lógica pura en TypeScript. Parsers (notificaciones, voz, OCR), matemáticas financieras (cuotas, tasas), reconocimiento del nombre del usuario, limpieza de respuestas de la IA y criptografía. Sin dependencias de React Native.
-*   `packages/db`: esquema SQLite, migraciones versionadas (001 a 007) y semillas.
+*   `packages/db`: esquema SQLite, migraciones versionadas (001 a 011) y semillas.
 *   `packages/supabase`: esquema SQL opcional para sincronización en la nube (con políticas RLS).
 *   `apps/mobile`: aplicación Expo/React Native. Incluye el módulo nativo Kotlin `finzen-notifications`.
 
@@ -261,7 +263,7 @@ npm run typecheck --workspaces --if-present
 *   Verificar los avisos de Nequi al enviar y de Nu al recibir, para completar las transferencias automáticas.
 *   Reasignar a una cuenta recién creada los movimientos que quedaron sin cuenta.
 *   Reabrir un cobro cuando se borra el ingreso que lo descontó.
-*   Ocultar el monto de las confirmaciones en la pantalla bloqueada.
+*   Sincronización opcional de metas, ingresos fijos y lista de deseos.
 *   Sincronización opcional de cobros y ajustes de deuda.
 
 ## Licencia
