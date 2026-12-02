@@ -370,17 +370,34 @@ export interface BudgetLine { categoryId: string; name: string; amount: number; 
 /** Presupuestos del mes con lo gastado. Un presupuesto con month=NULL aplica a todos los meses. */
 export async function listBudgetLines(month: string): Promise<BudgetLine[]> {
   const db = await getDb();
+  const carry = await budgetCarryover(month);
   const budgets = await db.getAllAsync<{ category_id: string; name: string; amount: number; alert_threshold: number }>(
     `SELECT b.category_id, c.name, b.amount, b.alert_threshold FROM budgets b JOIN categories c ON c.id=b.category_id
-      WHERE b.deleted_at IS NULL AND (b.month IS NULL OR b.month=?) ORDER BY c.name`, [month],
+      WHERE b.deleted_at IS NULL AND (b.month=? OR (b.month IS NULL AND NOT EXISTS (SELECT 1 FROM budgets x WHERE x.category_id=b.category_id AND x.month=? AND x.deleted_at IS NULL))) ORDER BY c.name`, [month, month],
   );
   const spend = new Map((await spendingByCategory(month)).map((s) => [s.categoryId, s.total]));
   return budgets.map((b) => ({
-    categoryId: b.category_id, name: b.name, amount: b.amount, spent: spend.get(b.category_id) ?? 0, threshold: b.alert_threshold,
+    categoryId: b.category_id, name: b.name, amount: b.amount + (carry.get(b.category_id) ?? 0), spent: spend.get(b.category_id) ?? 0, threshold: b.alert_threshold,
   }));
 }
 
 /** Crea o actualiza el presupuesto mensual recurrente de una categoría (0 = quitarlo). */
+/** Sobrante del mes anterior por categoria (solo si el arrastre esta activo en Ajustes de presupuesto). */
+export async function budgetCarryover(month: string): Promise<Map<string, number>> {
+  const db = await getDb();
+  const on = (await db.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key='budget_carryover'"))?.value === '1';
+  const out = new Map<string, number>();
+  if (!on) return out;
+  const prev = addMonthKey(month, -1);
+  const rows = await db.getAllAsync<{ category_id: string; amount: number }>(
+    `SELECT b.category_id, b.amount FROM budgets b WHERE b.deleted_at IS NULL AND (b.month=? OR (b.month IS NULL AND NOT EXISTS (SELECT 1 FROM budgets x WHERE x.category_id=b.category_id AND x.month=? AND x.deleted_at IS NULL)))`,
+    [prev, prev],
+  );
+  const spend = new Map((await spendingByCategory(prev)).map((s) => [s.categoryId, s.total]));
+  for (const r of rows) { const left = r.amount - (spend.get(r.category_id) ?? 0); if (left > 0) out.set(r.category_id, left); }
+  return out;
+}
+
 export async function setBudget(categoryId: string, amount: number): Promise<void> {
   const db = await getDb();
   await db.withTransactionAsync(async () => {

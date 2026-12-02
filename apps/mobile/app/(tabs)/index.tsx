@@ -1,3 +1,4 @@
+import { applyDueRecurring } from '../../src/services/planning';
 import React from 'react';
 import { Alert, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -35,7 +36,8 @@ const EMPTY: Dash = {
 
 async function load(): Promise<Dash> {
   const m = monthKey();
-  const nw = await recordSnapshot();
+  await applyDueRecurring().catch(() => {});
+    const nw = await recordSnapshot();
   return {
     nw, snaps: await listSnapshots(6), totals: await monthTotals(m), spend: await spendingByCategory(m),
     budgets: await listBudgetLines(m), recent: await listTransactions({ limit: 10 }),

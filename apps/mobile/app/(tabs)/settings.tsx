@@ -86,6 +86,11 @@ export default function Settings() {
           {link('Modo demo (para grabar)', '/demo')}
           {link('Presupuestos mensuales', '/budgets')}
           {link('Gastos fijos y suscripciones', '/recurring')}
+          {link('Presupuesto de este mes y arrastre', '/budget-month')}
+          {link('Metas de ahorro', '/goals')}
+          {link('Flujo de caja 30/60 dias', '/cashflow')}
+          {link('Mis categorias', '/categories')}
+          {link('Avalancha vs bola de nieve', '/payoff')}
           {link('Escanear un recibo', '/scan')}
         </Card>
 

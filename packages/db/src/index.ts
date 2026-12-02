@@ -6,6 +6,7 @@ import { MIGRATION_005_RECEIVABLES } from './migrations/005_receivables';
 import { MIGRATION_006_SYSTEM_CATEGORIES } from './migrations/006_system_categories';
 import { MIGRATION_007_DEBT_ADJUSTMENTS } from './migrations/007_debt_adjustments';
 import { MIGRATION_008_REMOVE_WHATSAPP } from './migrations/008_remove_whatsapp';
+import { MIGRATION_009_GOALS_RECURRING } from './migrations/009_goals_recurring';
 
 export { DEFAULT_CATEGORIES, seedCategoriesSql } from './seed';
 export type { SeedCategory } from './seed';
@@ -37,7 +38,8 @@ export const MIGRATIONS: Migration[] = [
   { version: 5, name: 'receivables', sql: MIGRATION_005_RECEIVABLES },
   { version: 6, name: 'system_categories', sql: MIGRATION_006_SYSTEM_CATEGORIES },
   { version: 7, name: 'debt_adjustments', sql: MIGRATION_007_DEBT_ADJUSTMENTS },
-  { version: 8, name: 'remove_whatsapp', sql: MIGRATION_008_REMOVE_WHATSAPP }, // <-- NUEVA
+  { version: 8, name: 'remove_whatsapp', sql: MIGRATION_008_REMOVE_WHATSAPP },
+  { version: 9, name: 'goals_recurring', sql: MIGRATION_009_GOALS_RECURRING },
 ];
 
 /** Aplica las migraciones pendientes usando PRAGMA user_version como marcador. */
