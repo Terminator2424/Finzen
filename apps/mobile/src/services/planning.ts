@@ -1,7 +1,7 @@
 import { addDays, goalProgress, monthlyOccurrences, projectCashflow, shouldApplyRecurring, todayString, type CashEvent, type Cashflow } from '@finzen/core';
 import { getDb } from './db';
 import { patchRow, softDelete, uid, writeRow } from './repo';
-import { budgetCarryover, createTransaction, deleteTransaction } from './transactions';
+import { budgetCarryover, createTransaction, createTransfer, deleteTransaction } from './transactions';
 
 // ───────────── Gastos fijos automáticos ─────────────
 const AUTO_TAG = 'auto:fijo:';
@@ -67,11 +67,11 @@ export async function setRecurringAccount(id: string, accountId: string | null):
 }
 
 // ───────────── Metas de ahorro (solo locales) ─────────────
-export interface Goal { id: string; name: string; target: number; saved: number; due_date: string | null }
+export interface Goal { id: string; name: string; target: number; saved: number; due_date: string | null; account_id: string | null }
 
 export async function listGoals(): Promise<Goal[]> {
   const db = await getDb();
-  return db.getAllAsync<Goal>('SELECT id,name,target,saved,due_date FROM savings_goals WHERE deleted_at IS NULL ORDER BY created_at');
+  return db.getAllAsync<Goal>('SELECT id,name,target,saved,due_date,account_id FROM savings_goals WHERE deleted_at IS NULL ORDER BY created_at');
 }
 
 export async function addGoal(name: string, target: number, dueDate: string | null): Promise<void> {
@@ -93,6 +93,30 @@ export async function contributeGoal(id: string, delta: number): Promise<void> {
 export async function deleteGoal(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('UPDATE savings_goals SET deleted_at=?, updated_at=? WHERE id=?', [Date.now(), Date.now(), id]);
+}
+
+/** Cuenta (ej. "Ahorros") donde vive la plata de la meta. Con cuenta, aportar mueve plata real. */
+export async function setGoalAccount(id: string, accountId: string | null): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE savings_goals SET account_id=?, updated_at=? WHERE id=?', [accountId, Date.now(), id]);
+}
+
+/**
+ * Aporta (o retira) a una meta moviendo plata real entre `otherAccountId` y la cuenta de la meta.
+ * Sin cuenta de meta, solo ajusta el apartado informativo. Devuelve true si movió plata.
+ */
+export async function contributeGoalReal(goalId: string, otherAccountId: string | null, amount: number, direction: 1 | -1): Promise<boolean> {
+  const value = Math.round(amount);
+  if (value <= 0) throw new Error('El monto debe ser mayor a cero');
+  const db = await getDb();
+  const g = await db.getFirstAsync<{ account_id: string | null }>('SELECT account_id FROM savings_goals WHERE id=? AND deleted_at IS NULL', [goalId]);
+  const linked = !!g?.account_id && !!otherAccountId && g.account_id !== otherAccountId;
+  if (linked) {
+    if (direction === 1) await createTransfer(otherAccountId, g.account_id as string, value);
+    else await createTransfer(g.account_id as string, otherAccountId, value);
+  }
+  await contributeGoal(goalId, direction * value);
+  return linked;
 }
 
 export const goalView = (g: Goal, today: string = todayString()) => goalProgress({ target: g.target, saved: g.saved, dueDate: g.due_date }, today);

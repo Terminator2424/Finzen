@@ -6,11 +6,18 @@ import { useFocusData } from '../src/hooks/useFocusData';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { formatCOP, parseDigits } from '../src/utils/format';
 
-import { addGoal, contributeGoal, deleteGoal, goalView, listGoals } from '../src/services/planning';
+import { addGoal, contributeGoalReal, deleteGoal, goalView, listGoals, setGoalAccount } from '../src/services/planning';
+import { listAccounts, type Account } from '../src/services/repo';
+
+async function loadAll() {
+  return { goals: await listGoals(), accounts: await listAccounts() };
+}
 
 export default function GoalsScreen() {
   const { colors } = useTheme();
-  const [goals, reload] = useFocusData(listGoals, []);
+  const [data, reload] = useFocusData(loadAll, { goals: [] as Awaited<ReturnType<typeof listGoals>>, accounts: [] as Account[] });
+  const { goals, accounts } = data;
+  const [fromId, setFromId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [due, setDue] = useState('');
@@ -30,7 +37,12 @@ export default function GoalsScreen() {
   const contribute = async (id: string, sign: 1 | -1) => {
     const v = parseDigits(add[id] ?? '');
     if (!v) return;
-    await contributeGoal(id, sign * v);
+    try {
+      await contributeGoalReal(id, fromId ?? accounts.find((a) => a.id !== goals.find((g) => g.id === id)?.account_id)?.id ?? null, v, sign);
+    } catch (e) {
+      Alert.alert('No se pudo', e instanceof Error ? e.message : 'Error');
+      return;
+    }
     setAdd((s) => ({ ...s, [id]: '' }));
     reload();
   };
@@ -46,7 +58,7 @@ export default function GoalsScreen() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Metas de ahorro" />
         <AppText color={colors.textSecondary}>
-          Es un apartado informativo: no mueve el saldo de tus cuentas, solo te dice cuánto llevas y cuánto te falta.
+          Por defecto es un apartado informativo. Si eliges la cuenta donde vive la meta (por ejemplo "Ahorros"), Apartar y Retirar mueven plata real entre cuentas.
         </AppText>
         <Card>
           <AppText variant="subtitle">Total apartado</AppText>
@@ -73,6 +85,17 @@ export default function GoalsScreen() {
                   Aparta {formatCOP(p.monthlyNeeded)} al mes durante {p.monthsLeft} {p.monthsLeft === 1 ? 'mes' : 'meses'} para llegar el {g.due_date}.
                 </AppText>
               )}
+              {accounts.length > 0 && (
+                <Pressable onPress={async () => {
+                  const ids: (string | null)[] = [null, ...accounts.map((a) => a.id)];
+                  await setGoalAccount(g.id, ids[(ids.indexOf(g.account_id) + 1) % ids.length] ?? null);
+                  reload();
+                }}>
+                  <AppText variant="caption" color={colors.primary}>
+                    Vive en: {accounts.find((a) => a.id === g.account_id)?.name ?? 'solo apartado (no mueve plata)'} (toca para cambiar)
+                  </AppText>
+                </Pressable>
+              )}
               <MoneyField label="Monto" value={add[g.id] ?? ''} onChange={(t: string) => setAdd((s) => ({ ...s, [g.id]: t }))} />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1 }}><Button label="Apartar" onPress={() => contribute(g.id, 1)} /></View>
@@ -81,6 +104,16 @@ export default function GoalsScreen() {
             </Card>
           );
         })}
+        {accounts.length > 1 && (
+          <Pressable onPress={() => {
+            const ids: (string | null)[] = [null, ...accounts.map((a) => a.id)];
+            setFromId(ids[(ids.indexOf(fromId) + 1) % ids.length] ?? null);
+          }}>
+            <AppText variant="caption" color={colors.primary}>
+              Aportar desde: {accounts.find((a) => a.id === fromId)?.name ?? 'automático (primera cuenta distinta a la de la meta)'} (toca para cambiar)
+            </AppText>
+          </Pressable>
+        )}
         <Card>
           <AppText variant="subtitle">Nueva meta</AppText>
           <Field label="Nombre (ej. Viaje, Fondo de emergencia)" value={name} onChangeText={setName} />

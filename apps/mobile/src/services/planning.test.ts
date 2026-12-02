@@ -92,7 +92,7 @@ describe('metas de ahorro', () => {
     expect(await listGoals()).toHaveLength(1);
   });
   it('goalView calcula el progreso', () => {
-    expect(goalView({ id: 'g', name: 'x', target: 200, saved: 50, due_date: null }, '2026-12-01')).toMatchObject({ ratio: 0.25, status: 'no_date' });
+    expect(goalView({ id: 'g', name: 'x', target: 200, saved: 50, due_date: null, account_id: null }, '2026-12-01')).toMatchObject({ ratio: 0.25, status: 'no_date' });
   });
 });
 
