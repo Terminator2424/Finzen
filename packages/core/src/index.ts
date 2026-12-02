@@ -24,3 +24,5 @@ export * from './forecast';
 export * from './detectRecurring';
 
 export * from './health';
+
+export * from './monthSummary';

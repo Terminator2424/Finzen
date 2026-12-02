@@ -43,7 +43,7 @@ export function healthReport(i: HealthInput): HealthReport {
 
   const totalW = parts.reduce((s, k) => s + WEIGHTS[k], 0);
   const score = Math.round(parts.reduce((s, k) => s + (scores[k] as number) * WEIGHTS[k], 0) / totalW);
-  const weakest = parts.reduce((a, b) => ((scores[b] as number) < (scores[a] as number) ? b : a));
+  const weakest = parts.reduce((a, b) => ((scores[b] as number) < (scores[a] as number) ? b : a), parts[0] as keyof typeof scores);
   const level = score >= 80 ? 'excelente' : score >= 60 ? 'buena' : score >= 35 ? 'mejorable' : 'critica';
   return { savingsRate, emergencyMonths, debtToIncome, scores, score, level, weakest };
 }

@@ -93,6 +93,7 @@ export default function Settings() {
           {link('Avalancha vs bola de nieve', '/payoff')}
           {link('Como va el mes y proyeccion', '/forecast')}
           {link('Salud financiera', '/health')}
+          {link('Resumen del mes', '/summary')}
           {link('Escanear un recibo', '/scan')}
         </Card>
 
