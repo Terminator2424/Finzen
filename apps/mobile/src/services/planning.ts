@@ -143,6 +143,12 @@ export async function getCashflow(days: 30 | 60, today: string = todayString()):
     }
   }
   for (const i of inst) events.push({ date: i.due_date, amount: -i.total, label: `Cuota ${i.name}` });
+  const incomes = (await db.getAllAsync<{ name: string; amount: number; day_of_month: number }>(
+    'SELECT name,amount,day_of_month FROM income_sources WHERE deleted_at IS NULL AND is_active=1',
+  )) ?? [];
+  for (const inc of incomes) {
+    for (const d of monthlyOccurrences(inc.day_of_month, today, days)) events.push({ date: d, amount: inc.amount, label: inc.name });
+  }
   return projectCashflow(bal?.s ?? 0, events, today, days);
 }
 
