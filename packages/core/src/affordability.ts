@@ -41,7 +41,7 @@ export function canAfford(p: PurchaseInput, s: FinanceState): Affordability {
       reasons.push(`Pagándolo hoy tu saldo quedaría en ${cop(s.lowestNext30 - p.price)} cuando lleguen tus pagos de los próximos 30 días.`);
     }
     const monthsAfter = s.avgExpense > 0 ? (s.liquid - p.price) / s.avgExpense : null;
-    if (monthsAfter != null && monthsAfter < 3 && verdict !== 'no') {
+    if (monthsAfter != null && monthsAfter < 3 && s.lowestNext30 - p.price >= 0) {
       worsen('cuidado');
       reasons.push(`Te quedarías con ${Math.max(0, monthsAfter).toFixed(1)} meses de gastos cubiertos (lo sano es 3 o más).`);
     }

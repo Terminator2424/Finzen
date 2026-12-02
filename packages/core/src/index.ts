@@ -28,3 +28,5 @@ export * from './health';
 export * from './monthSummary';
 
 export * from './affordability';
+
+export * from './budgetSuggest';

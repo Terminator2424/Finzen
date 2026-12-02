@@ -85,6 +85,7 @@ export default function Settings() {
           {link('Me deben (cuentas por cobrar)', '/receivables')}
           {link('Modo demo (para grabar)', '/demo')}
           {link('Presupuestos mensuales', '/budgets')}
+          {link('Presupuestos sugeridos', '/budget-suggest')}
           {link('Gastos fijos y suscripciones', '/recurring')}
           {link('Presupuesto de este mes y arrastre', '/budget-month')}
           {link('Metas de ahorro', '/goals')}
