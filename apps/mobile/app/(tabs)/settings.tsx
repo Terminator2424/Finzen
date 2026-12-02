@@ -84,6 +84,7 @@ export default function Settings() {
           {link('Transferir entre mis cuentas', '/transfer')}
           {link('Me deben (cuentas por cobrar)', '/receivables')}
           {link('Modo demo (para grabar)', '/demo')}
+          {link('Herramientas financieras (todo en un lugar)', '/tools')}
           {link('Presupuestos mensuales', '/budgets')}
           {link('Presupuestos sugeridos', '/budget-suggest')}
           {link('Gastos fijos y suscripciones', '/recurring')}
