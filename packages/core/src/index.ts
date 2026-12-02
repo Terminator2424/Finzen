@@ -20,3 +20,7 @@ export * from './selfName';
 export * from './planning';
 export * from './strategy';
 export * from './forecast';
+
+export * from './detectRecurring';
+
+export * from './health';

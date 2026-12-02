@@ -92,6 +92,7 @@ export default function Settings() {
           {link('Mis categorias', '/categories')}
           {link('Avalancha vs bola de nieve', '/payoff')}
           {link('Como va el mes y proyeccion', '/forecast')}
+          {link('Salud financiera', '/health')}
           {link('Escanear un recibo', '/scan')}
         </Card>
 

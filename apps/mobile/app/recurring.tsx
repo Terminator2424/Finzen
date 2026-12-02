@@ -7,23 +7,25 @@ import { addRecurring, deleteRecurring } from '../src/services/recurring';
 import { getDb } from '../src/services/db';
 import { applyDueRecurring, listAutoApplied, setRecurringAccount, setRecurringAuto, undoAutoApplied, type AutoApplied } from '../src/services/planning';
 import { listAccounts, type Account } from '../src/services/repo';
+import { suggestRecurring } from '../src/services/suggestions';
+import type { RecurringCandidate } from '@finzen/core';
 import { useTheme } from '../src/theme/ThemeProvider';
 import { formatCOP, parseDigits } from '../src/utils/format';
 
 interface Item { id: string; name: string; amount: number; day_of_month: number; auto_register: number; account_id: string | null }
 
-async function loadAll(): Promise<{ items: Item[]; applied: AutoApplied[]; accounts: Account[] }> {
+async function loadAll(): Promise<{ items: Item[]; applied: AutoApplied[]; accounts: Account[]; suggestions: RecurringCandidate[] }> {
   await applyDueRecurring().catch(() => 0);
   const db = await getDb();
   const items = await db.getAllAsync<Item>(
     'SELECT id,name,amount,day_of_month,auto_register,account_id FROM recurring_expenses WHERE deleted_at IS NULL AND is_active=1 ORDER BY day_of_month',
   );
-  return { items, applied: await listAutoApplied(), accounts: await listAccounts() };
+  return { items, applied: await listAutoApplied(), accounts: await listAccounts(), suggestions: await suggestRecurring().catch(() => [] as RecurringCandidate[]) };
 }
 
 export default function RecurringScreen() {
   const { colors } = useTheme();
-  const [data, reload] = useFocusData(loadAll, { items: [] as Item[], applied: [] as AutoApplied[], accounts: [] as Account[] });
+  const [data, reload] = useFocusData(loadAll, { items: [] as Item[], applied: [] as AutoApplied[], accounts: [] as Account[], suggestions: [] as RecurringCandidate[] });
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [day, setDay] = useState('');
@@ -95,6 +97,21 @@ export default function RecurringScreen() {
               <View key={a.txId} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <AppText variant="caption">{a.name} · {formatCOP(a.amount)}</AppText>
                 <Pressable onPress={() => undo(a)}><AppText variant="caption" color={colors.danger}>Deshacer</AppText></Pressable>
+              </View>
+            ))}
+          </Card>
+        )}
+
+        {data.suggestions.length > 0 && (
+          <Card style={{ gap: 6 }}>
+            <AppText variant="subtitle">Parecen gastos fijos</AppText>
+            <AppText variant="caption" color={colors.textSecondary}>Los encontré repetidos cada mes en tus movimientos.</AppText>
+            {data.suggestions.map((c) => (
+              <View key={c.merchant} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <AppText variant="caption">{c.merchant} · {formatCOP(c.amount)} · día {c.day}</AppText>
+                <Pressable onPress={async () => { await addRecurring(c.merchant, c.amount, c.day, null); reload(); }}>
+                  <AppText variant="caption" color={colors.primary}>Agregar</AppText>
+                </Pressable>
               </View>
             ))}
           </Card>
