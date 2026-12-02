@@ -26,3 +26,5 @@ export * from './detectRecurring';
 export * from './health';
 
 export * from './monthSummary';
+
+export * from './affordability';

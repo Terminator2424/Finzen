@@ -94,6 +94,7 @@ export default function Settings() {
           {link('Como va el mes y proyeccion', '/forecast')}
           {link('Salud financiera', '/health')}
           {link('Resumen del mes', '/summary')}
+          {link('Puedo comprarlo?', '/afford')}
           {link('Escanear un recibo', '/scan')}
         </Card>
 
