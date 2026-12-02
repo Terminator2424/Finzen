@@ -18,3 +18,5 @@ export * from './aiFormat';
 export * from './selfName';
 
 export * from './planning';
+export * from './strategy';
+export * from './forecast';

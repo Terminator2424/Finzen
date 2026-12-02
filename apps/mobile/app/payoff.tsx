@@ -1,44 +1,67 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Card, ScreenHeader } from '../src/components/ui';
+import { compareStrategies, type StrategyResult } from '@finzen/core';
+import { AppText, Card, MoneyField, ScreenHeader } from '../src/components/ui';
 import { useFocusData } from '../src/hooks/useFocusData';
+import { listStrategyDebts, type StrategyDebtRow } from '../src/services/forecast';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { formatCOP } from '../src/utils/format';
-
-import { rankDebts } from '@finzen/core';
-import { getDb } from '../src/services/db';
-
-interface D { id: string; name: string; balance: number; monthly_rate: number }
-const load = async (): Promise<D[]> =>
-  (await getDb()).getAllAsync<D>("SELECT id,name,balance,monthly_rate FROM debts WHERE deleted_at IS NULL AND status='active' AND balance>0");
+import { formatCOP, parseDigits } from '../src/utils/format';
 
 export default function PayoffScreen() {
   const { colors } = useTheme();
-  const [debts] = useFocusData(load, []);
-  const byId = new Map(debts.map((d) => [d.id, d]));
-  const rank = (m: 'avalanche' | 'snowball') =>
-    rankDebts(debts.map((d) => ({ id: d.id, balance: d.balance, monthlyRate: d.monthly_rate })), m).map((r) => byId.get(r.id)!);
-  const box = (title: string, desc: string, list: D[]) => (
+  const [debts] = useFocusData(listStrategyDebts, [] as StrategyDebtRow[]);
+  const [extra, setExtra] = useState('');
+  const cmp = debts.length > 0 ? compareStrategies(debts, parseDigits(extra)) : null;
+
+  const box = (title: string, desc: string, r: StrategyResult) => (
     <Card style={{ gap: 6 }}>
       <AppText variant="subtitle">{title}</AppText>
       <AppText variant="caption" color={colors.textSecondary}>{desc}</AppText>
-      {list.map((d, i) => (
-        <AppText key={d.id}>{i + 1}. {d.name} · {formatCOP(d.balance)} · {(d.monthly_rate * 100).toFixed(2)}% mensual</AppText>
-      ))}
+      {r.neverPaysOff ? (
+        <AppText color={colors.danger}>Con este presupuesto la deuda no se termina de pagar: aumenta el extra.</AppText>
+      ) : (
+        <>
+          <AppText>{r.months} meses · intereses {formatCOP(r.totalInterest)}</AppText>
+          {r.order.map((o, i) => (
+            <AppText key={o.id} variant="caption">{i + 1}. {o.name} — se liquida en el mes {o.month}</AppText>
+          ))}
+        </>
+      )}
     </Card>
   );
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Avalancha vs. bola de nieve" />
         <AppText color={colors.textSecondary}>
-          Paga el mínimo en todas y manda el dinero extra a la primera de la lista. Avalancha ahorra más intereses; bola de nieve cierra deudas más rápido y motiva.
+          Paga el mínimo en todas y manda el extra a la primera de la lista; al liquidar una deuda, su cuota pasa a la siguiente.
+          Avalancha ahorra más intereses; bola de nieve cierra deudas más rápido y motiva.
         </AppText>
         {debts.length === 0 ? <Card><AppText>No tienes deudas activas.</AppText></Card> : (
           <>
-            {box('Avalancha (mayor interés primero)', 'Mínimo costo total.', rank('avalanche'))}
-            {box('Bola de nieve (menor saldo primero)', 'Victorias rápidas.', rank('snowball'))}
+            <Card>
+              <MoneyField label="Extra que puedes pagar cada mes (COP)" value={extra} onChange={setExtra} />
+              {debts.some((d) => d.estimated) && (
+                <AppText variant="caption" color={colors.textSecondary}>Algunas deudas no tienen cuota registrada; se estimó el mínimo.</AppText>
+              )}
+            </Card>
+            {cmp && (
+              <>
+                {box('Avalancha (mayor interés primero)', 'Menor costo total.', cmp.avalanche)}
+                {box('Bola de nieve (menor saldo primero)', 'Victorias rápidas.', cmp.snowball)}
+                {!cmp.avalanche.neverPaysOff && !cmp.snowball.neverPaysOff && (
+                  <Card>
+                    <AppText color={colors.primary}>
+                      {cmp.interestDifference > 0
+                        ? `La avalancha te ahorra ${formatCOP(cmp.interestDifference)} en intereses frente a la bola de nieve.`
+                        : 'Las dos estrategias cuestan lo mismo en intereses: elige la que te motive más.'}
+                    </AppText>
+                  </Card>
+                )}
+              </>
+            )}
           </>
         )}
       </ScrollView>

@@ -91,6 +91,7 @@ export default function Settings() {
           {link('Flujo de caja 30/60 dias', '/cashflow')}
           {link('Mis categorias', '/categories')}
           {link('Avalancha vs bola de nieve', '/payoff')}
+          {link('Como va el mes y proyeccion', '/forecast')}
           {link('Escanear un recibo', '/scan')}
         </Card>
 
