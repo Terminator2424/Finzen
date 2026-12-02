@@ -50,3 +50,9 @@ finzen-dump.txt
 /eas.json
 /apply.ps1
 finzen-dump.txt
+
+/app.json
+/eas.json
+/apply.ps1
+finzen-dump.txt
+block*.ps1
