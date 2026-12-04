@@ -6,7 +6,7 @@ import { AppText, Button, Card, Chip, Field, MoneyField, ScreenHeader } from '..
 import { useFocusData } from '../src/hooks/useFocusData';
 import { getDb } from '../src/services/db';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { formatCOP, parseDigits } from '../src/utils/format';
+import { formatCOP, groupDigits, parseDigits } from '../src/utils/format';
 
 const KINDS = Object.keys(ACCOUNT_KIND_LABEL) as AccountKind[];
 
@@ -55,7 +55,7 @@ export default function Accounts() {
               </>
             ) : (
               <View style={{ flexDirection: 'row', gap: 16 }}>
-                <Pressable onPress={() => { setEditing(a.id); setNewBalance(String(a.balance).replace(/\B(?=(\d{3})+(?!\d))/g, '.')); }}><AppText color={colors.primary}>Ajustar saldo</AppText></Pressable>
+                <Pressable onPress={() => { setEditing(a.id); setNewBalance(groupDigits(String(a.balance))); }}><AppText color={colors.primary}>Ajustar saldo</AppText></Pressable>
                 <Pressable onPress={() => remove(a.id, a.name)}><AppText color={colors.danger}>Eliminar</AppText></Pressable>
               </View>
             )}

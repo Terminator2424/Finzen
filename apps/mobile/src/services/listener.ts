@@ -33,7 +33,7 @@ export async function syncWhitelist(): Promise<void> {
     "SELECT package_pattern FROM notification_sources WHERE enabled=1 AND lower(package_pattern) NOT LIKE '%whatsapp%'",
   );
   NotificationListener.setWhitelist(rows.map((r) => r.package_pattern));
-  const sig = rows.map((r) => r.package_pattern).sort().join('|');
+  const sig = rows.map((r) => r.package_pattern).sort((a, b) => a.localeCompare(b)).join('|');
   if (sig !== lastSig) { lastSig = sig; logIngest(`lista blanca enviada: ${rows.length} patron(es)`); }
 }
 

@@ -10,10 +10,10 @@ import {
 } from '../src/services/debtAdjust';
 import { listAccounts } from '../src/services/repo';
 import { useTheme } from '../src/theme/ThemeProvider';
-import { formatCOP, parseDigits } from '../src/utils/format';
+import { formatCOP, groupDigits, parseDigits } from '../src/utils/format';
 
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const dots = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const dots = (n: number) => groupDigits(String(n));
 const LABEL: Record<AdjustKind, string> = { increase: 'Aumento', decrease: 'Corrección', payment: 'Pago' };
 
 export default function DebtAdjust() {

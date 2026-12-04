@@ -122,7 +122,7 @@ export default function Assistant() {
           {messages.map((m, i) => {
             const mine = m.role === 'user';
             return (
-              <View key={i} style={mine ? { alignSelf: 'flex-end', maxWidth: '86%' } : { alignSelf: 'flex-start', maxWidth: '92%' }}>
+              <View key={i} style={mine ? { alignSelf: 'flex-end', maxWidth: '86%' } : { alignSelf: 'flex-start', width: '92%' }}>
                 <View
                   style={{
                     backgroundColor: mine ? colors.primary : colors.surface, borderWidth: mine ? 0 : 1, borderColor: colors.border,

@@ -29,13 +29,13 @@ export default function Sync() {
     setLast(await lastSyncAt());
     setLastError((await getSetting('sync_last_error')) ?? '');
   }, []);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const run = async (fn: () => Promise<string | void>) => {
     setBusy(true); setMsg(null);
     try { const t = await fn(); if (t) setMsg({ text: t, ok: true }); }
     catch (e) { setMsg({ text: e instanceof Error ? e.message : String(e), ok: false }); }
-    finally { setBusy(false); refresh(); }
+    finally { setBusy(false); void refresh(); }
   };
 
   return (

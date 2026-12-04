@@ -26,7 +26,8 @@ function TabsInner() {
         tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
+        tabBarAllowFontScaling: false,
         tabBarStyle: {
           backgroundColor: colors.surface, borderTopColor: colors.border, elevation: 0,
           height: 62 + insets.bottom, paddingBottom: insets.bottom + 6, paddingTop: 6,

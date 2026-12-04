@@ -50,9 +50,9 @@ export default function NotificationSources() {
   useEffect(() => {
     syncWhitelist().catch(() => {});
     void ensureListenerAlive();
-    load();
+    void load();
     const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') { void ensureListenerAlive(); load(); }
+      if (s === 'active') { void ensureListenerAlive(); void load(); }
     });
     const t = setInterval(() => { setHealth(getHealth()); setSeen(NotificationListener.seenPackages()); }, 3000);
     return () => { sub.remove(); clearInterval(t); NotificationListener.setLearningMode(false); };
@@ -61,7 +61,7 @@ export default function NotificationSources() {
   const toggle = async (s: Source, on: boolean) => {
     const db = await getDb();
     await db.runAsync('UPDATE notification_sources SET enabled=? WHERE id=?', [on ? 1 : 0, s.id]);
-    await syncWhitelist(); load();
+    await syncWhitelist(); void load();
   };
 
   const remove = async (id: string, label: string) => {
@@ -70,7 +70,7 @@ export default function NotificationSources() {
       { text: 'Eliminar', style: 'destructive', onPress: async () => {
         const db = await getDb();
         await db.runAsync('DELETE FROM notification_sources WHERE id=? AND user_added=1', [id]);
-        await syncWhitelist(); load();
+        await syncWhitelist(); void load();
       }},
     ]);
   };
@@ -87,7 +87,7 @@ export default function NotificationSources() {
       'INSERT OR IGNORE INTO notification_sources (id,label,kind,package_pattern,enabled,user_added,bound_package) VALUES (?,?,?,?,1,1,?)',
       [`user_${uid()}`, pkg, 'bank', `^${esc(pkg.toLowerCase())}$`, pkg],
     );
-    await syncWhitelist(); load();
+    await syncWhitelist(); void load();
     if (SENDER_RULES[pkg]) {
       Alert.alert('Lectura limitada', `Solo se leerán mensajes de: ${SENDER_RULES[pkg]!.join(', ')}. Todo lo demás se descarta sin leerse.`);
     }
@@ -187,7 +187,7 @@ export default function NotificationSources() {
           </AppText>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
             <AppText>Modo Aprendizaje</AppText>
-            <Switch value={learning} onValueChange={(v) => { setLearning(v); NotificationListener.setLearningMode(v); load(); }} />
+            <Switch value={learning} onValueChange={(v) => { setLearning(v); NotificationListener.setLearningMode(v); void load(); }} />
           </View>
 
           {seen.filter((p) => !covered(p.packageName) && !/whatsapp/i.test(p.packageName)).slice(0, 25).map((p) => (
@@ -199,7 +199,7 @@ export default function NotificationSources() {
               <Button variant="ghost" label="Agregar" onPress={() => add(p.packageName)} />
             </View>
           ))}
-          {seen.length > 0 && <Button variant="ghost" label="Limpiar historial" onPress={() => { NotificationListener.clearSeen(); load(); }} />}
+          {seen.length > 0 && <Button variant="ghost" label="Limpiar historial" onPress={() => { NotificationListener.clearSeen(); void load(); }} />}
         </Card>
 
         <Card>

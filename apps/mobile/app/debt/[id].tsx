@@ -12,7 +12,7 @@ import { AppText, Button, Card, Chip, Field, InfoRow, MoneyField, ScreenHeader }
 import { useFocusData } from '../../src/hooks/useFocusData';
 import { listAccounts } from '../../src/services/repo';
 import { useTheme } from '../../src/theme/ThemeProvider';
-import { formatCOP, parseDigits } from '../../src/utils/format';
+import { formatCOP, groupDigits, parseDigits } from '../../src/utils/format';
 
 interface Detail {
   debt: Debt | null;
@@ -187,7 +187,7 @@ export default function DebtDetail() {
           <Card>
             <AppText variant="subtitle">Simulador de abono extra</AppText>
             <AppText variant="caption" color={colors.textSecondary}>¿Qué pasa si pago más? Calcula meses e intereses ahorrados.</AppText>
-            <MoneyField label={`Pago mensual normal (COP)${basePayment ? '' : ' — escríbelo'}`} value={simPayment || (basePayment ? String(basePayment).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '')} onChange={setSimPayment} />
+            <MoneyField label={`Pago mensual normal (COP)${basePayment ? '' : ' — escríbelo'}`} value={simPayment || (basePayment ? groupDigits(String(basePayment)) : '')} onChange={setSimPayment} />
             <MoneyField label="Abono extra (COP)" value={simExtra} onChange={setSimExtra} />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Chip label="Cada mes" selected={simMode === 'monthly'} onPress={() => setSimMode('monthly')} />

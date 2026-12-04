@@ -105,7 +105,7 @@ function LockScreen({ biometric, onUnlock }: { biometric: boolean; onUnlock: () 
     if (await authenticateBiometric()) onUnlock();
   }, [biometric, onUnlock]);
 
-  useEffect(() => { tryBiometric(); }, [tryBiometric]);
+  useEffect(() => { void tryBiometric(); }, [tryBiometric]);
 
   const press = async (d: string) => {
     if (busy.current) return;

@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { nextOccurrence, todayString } from '@finzen/core';
 import { getDb } from './db';
 import { getSetting } from './repo';
+import { formatCOP } from '../utils/format';
 
 const CHANNEL = 'finzen-recordatorios';
 /** Tope de avisos programados a la vez. */
@@ -40,7 +41,7 @@ export async function notifyNow(title: string, body: string): Promise<void> {
   } catch { /* sin permiso */ }
 }
 
-const cop = (n: number) => '$' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const cop = (n: number) => formatCOP(n);
 
 /** Las 9:00 de la fecha, restando `daysBefore` días (0 = el mismo día). */
 function at9(dateStr: string, daysBefore: number): Date {

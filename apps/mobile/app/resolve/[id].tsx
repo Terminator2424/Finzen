@@ -31,7 +31,7 @@ export default function ResolvePending() {
   if (!tx) return null;
   const isBnpl = tx.payment_method === 'bnpl';
   const effectiveCard = !isBnpl ? cards.find((c) => c.id === (cardId ?? cards[0]?.id)) ?? null : null;
-  const suggested = /(\d+)\s+cuotas/.exec(tx.note ?? '')?.[1];
+  const suggested = /(\d{1,3}) cuotas/.exec(tx.note ?? '')?.[1];
   const firstDue = effectiveCard?.due_day ? nextOccurrence(todayString(), effectiveCard.due_day) : addMonthsClamped(todayString(), 1);
   const done = () => router.back();
 

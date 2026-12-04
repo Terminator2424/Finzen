@@ -29,7 +29,8 @@ export async function getSyncConfig(): Promise<SyncConfig | null> {
 }
 
 export async function saveSyncConfig(url: string, anon: string): Promise<void> {
-  const clean = url.trim().replace(/\/+$/, '');
+  let clean = url.trim();
+  while (clean.endsWith('/')) clean = clean.slice(0, -1);
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(clean)) {
     throw new Error('La URL debe verse así: https://xxxxxxxx.supabase.co');
   }
