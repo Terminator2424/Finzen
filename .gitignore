@@ -1,7 +1,7 @@
 # Dependencias
 node_modules/
 
-# Secretos y configuración local (NUNCA subir claves de Supabase / Gemini)
+# Secretos y configuracion local (NUNCA subir claves de Supabase / Gemini)
 .env
 .env.*
 !.env.example
@@ -26,6 +26,7 @@ build/
 /apps/mobile/ios/
 apps/desktop/src-tauri/target/
 coverage/
+*.tsbuildinfo
 
 # Sistema
 .DS_Store
@@ -35,24 +36,15 @@ Thumbs.db
 # Gradle
 .gradle/
 
-# Volcados de contexto y respaldos (pueden contener datos privados)
+# Volcados de contexto, respaldos y scripts de trabajo (pueden contener datos privados)
 contexto.txt
 *.finzen
 promt y chat.txt
-Auditoria_FinZen_*.txt
-promt y chat.txt
-Auditoria_FinZen_*.txt
 Auditoria_FinZen*.txt
-
 finzen-dump.txt
-
-/app.json
-/eas.json
-/apply.ps1
-finzen-dump.txt
-
-/app.json
-/eas.json
-/apply.ps1
-finzen-dump.txt
+finzen-frontend.txt
+core-types-tmp
 block*.ps1
+/app.json
+/eas.json
+/apply.ps1
