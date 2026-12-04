@@ -21,12 +21,12 @@ function matchesOne(text: string, fullName: string): boolean {
   const need = Math.min(3, mine.length);
   const masked: string[] = [];
   const plain = new Set<string>();
-  for (const w of norm(text).match(/[a-z]+\*+|[a-z]{3,}/g) ?? []) {
-    if (w.endsWith('*')) {
-      const prefix = w.replace(/\*+$/, '');
+  for (const w of norm(text).match(/[a-z]+\**/g) ?? []) {
+    const star = w.indexOf('*'); if (star >= 0) {
+      const prefix = w.slice(0, star);
       if (prefix.length >= 3) masked.push(prefix);
     } else {
-      plain.add(w);
+      if (w.length >= 3) plain.add(w);
     }
   }
   let hits = 0;

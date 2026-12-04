@@ -70,7 +70,7 @@ const BRE_B_RE = /bre[-\s]?b|llave/i;
 const NOT_A_MOVEMENT_RE = /tienes\s+un\s+pago\s+(?:pendiente\s+)?por|completa\s+tu\s+pago|rechazad|declinad|no\s+(?:fue|pudo)\s+(?:aprobad|procesad)|transacci[oó]n\s+fallida/i;
 
 function extractMerchant(text: string): string | null {
-  const clean = text.replace(/\ben\s+\d+\s+cuotas?/gi, ' ');
+  const clean = text.slice(0, 500).replace(/\ben\s+\d+\s+cuotas?/gi, ' ');
   const m1 = /\ben\s+(.+?)(?=\s+(?:con|el|por|usando|desde|a\s+las)\b|\s*[,;]|\.\s+(?:con|en|de|el|la|tu|su|por|desde|a)\b|\.$|$)/i.exec(clean);
   const m2 = /\ba\s+([A-Z\s*]+?)(?=\s+en\b|[,;]|\.\s+(?=[a-záéíóúñ])|\.$|$)/i.exec(clean); 
   

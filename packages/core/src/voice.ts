@@ -82,7 +82,7 @@ export function parseSpokenExpense(speech: string): SpokenTx {
       .replace(/^\s*(en|de|del|para|por|a|con)\s+/, '')
       .replace(/\s+/g, ' ')
       .trim()
-      .replace(/\s+(en|de|del|para|por|a|con)$/, '');
+      .replace(/\s(en|de|del|para|por|a|con)$/, '');
 
   let merchant = clean(tokens.slice(best.end));
   if (!merchant) merchant = clean(tokens.slice(0, best.start));

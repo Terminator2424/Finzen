@@ -41,12 +41,12 @@ export function parseAiText(raw: string): AiBlock[] {
       blocks.push({ kind: 'paragraph', spans: inline(cells.join(' · ')) });
       continue;
     }
-    const heading = /^#{1,6}\s+(.+)$/.exec(line);
-    if (heading) { flush(); blocks.push({ kind: 'heading', spans: inline(heading[1]!) }); continue; }
-    const bullet = /^[*\-•]\s+(.+)$/.exec(line);
-    if (bullet) { flush(); blocks.push({ kind: 'bullet', spans: inline(bullet[1]!) }); continue; }
-    const num = /^(\d+)[.)]\s+(.+)$/.exec(line);
-    if (num) { flush(); blocks.push({ kind: 'number', n: num[1]!, spans: inline(num[2]!) }); continue; }
+    const heading = /^#{1,6}\s(.+)$/.exec(line);
+    if (heading) { flush(); blocks.push({ kind: 'heading', spans: inline(heading[1]!.trim()) }); continue; }
+    const bullet = /^[*\-•]\s(.+)$/.exec(line);
+    if (bullet) { flush(); blocks.push({ kind: 'bullet', spans: inline(bullet[1]!.trim()) }); continue; }
+    const num = /^(\d+)[.)]\s(.+)$/.exec(line);
+    if (num) { flush(); blocks.push({ kind: 'number', n: num[1]!, spans: inline(num[2]!.trim()) }); continue; }
     para.push(line);
   }
   flush();
