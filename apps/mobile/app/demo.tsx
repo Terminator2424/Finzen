@@ -54,7 +54,7 @@ export default function Demo() {
         </AppText>
 
         <Card style={{ borderColor: loaded ? colors.primary : colors.border }}>
-          <AppText variant="subtitle">{loaded ? '🎬 Datos de ejemplo cargados' : 'Sin datos de ejemplo'}</AppText>
+          <AppText variant="subtitle">{loaded ? 'Datos de ejemplo cargados' : 'Sin datos de ejemplo'}</AppText>
           {loaded ? (
             <Button label="Quitar datos de ejemplo" onPress={onRemove} disabled={busy} />
           ) : (

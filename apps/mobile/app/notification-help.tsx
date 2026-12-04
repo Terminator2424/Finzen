@@ -53,7 +53,7 @@ export default function NotificationHelp() {
         <Card>
           <AppText variant="subtitle">5. Si algo no funciona</AppText>
           <AppText variant="caption" color={muted}>
-            • El estado debe decir “🟢 Conectado”. Si dice rojo, toca “Reconectar lector”.{'\n'}
+            • El estado debe decir “Conectado”. Si dice rojo, toca “Reconectar lector”.{'\n'}
             • Si “Última notificación vista” no cambia al recibir una notificación, el sistema no la está entregando: revisa los pasos 1 a 3.{'\n'}
             • Si la notificación se ve pero no aparece como movimiento, revisa la bandeja de Borradores: ahí queda lo que no se pudo interpretar.{'\n'}
             • El Diagnóstico técnico muestra qué decidió el filtro con cada notificación.

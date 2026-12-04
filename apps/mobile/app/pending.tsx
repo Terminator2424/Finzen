@@ -17,7 +17,7 @@ export default function Pending() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
         <ScreenHeader title="Por completar" />
-        {items.length === 0 && <AppText color={colors.textSecondary}>No hay nada pendiente. 🎉</AppText>}
+        {items.length === 0 && <AppText color={colors.textSecondary}>No hay nada pendiente. </AppText>}
         {items.map((t) => (
           <Pressable key={t.id} onPress={() => router.push({ pathname: '/resolve/[id]', params: { id: t.id } })}>
             <Card>

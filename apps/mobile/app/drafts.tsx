@@ -64,7 +64,7 @@ export default function DraftsScreen() {
         </AppText>
 
         {drafts.length === 0 && (
-          <Card><AppText color={colors.success}>✅ Todo al día.</AppText></Card>
+          <Card><AppText color={colors.success}>Todo al día.</AppText></Card>
         )}
 
         {drafts.map((d) => (
@@ -77,7 +77,7 @@ export default function DraftsScreen() {
               </Card>
               <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
                 <Button variant="ghost" label="Descartar 🗑️" onPress={() => handleDelete(d.id)} />
-                <Button label="Procesar ➡️" onPress={() => handleProcess(d)} />
+                <Button label="Procesar" onPress={() => handleProcess(d)} />
               </View>
             </View>
           </Card>

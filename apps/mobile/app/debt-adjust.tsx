@@ -131,9 +131,9 @@ export default function DebtAdjust() {
               <Card>
                 <AppText variant="subtitle">¿Qué pasó?</AppText>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  <Chip label={isCard ? '➕ Gasté más' : '➕ Me prestaron más'} selected={mode === 'increase'} onPress={() => setMode('increase')} />
-                  <Chip label="💵 Pagué" selected={mode === 'payment'} onPress={() => setMode('payment')} />
-                  <Chip label="✂ Corregir a la baja" selected={mode === 'decrease'} onPress={() => setMode('decrease')} />
+                  <Chip label={isCard ? 'Gasté más' : 'Me prestaron más'} selected={mode === 'increase'} onPress={() => setMode('increase')} />
+                  <Chip label="Pagué" selected={mode === 'payment'} onPress={() => setMode('payment')} />
+                  <Chip label="Corregir a la baja" selected={mode === 'decrease'} onPress={() => setMode('decrease')} />
                 </View>
                 <AppText variant="caption" color={colors.textSecondary}>{HELP[mode]}</AppText>
                 <MoneyField label="Monto (COP)" value={amount} onChange={setAmount} />

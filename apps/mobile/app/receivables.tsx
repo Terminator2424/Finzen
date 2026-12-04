@@ -107,7 +107,7 @@ export default function Receivables() {
 
         {sugg.map((s) => (
           <Card key={s.txId} style={{ borderColor: colors.success }}>
-            <AppText variant="subtitle">💸 ¿{s.debtor} te pagó?</AppText>
+            <AppText variant="subtitle">¿{s.debtor} te pagó?</AppText>
             <AppText variant="caption" color={colors.textSecondary}>
               Entró un ingreso de {formatCOP(s.amount)} que menciona su nombre. Te debe {formatCOP(s.left)}.
             </AppText>

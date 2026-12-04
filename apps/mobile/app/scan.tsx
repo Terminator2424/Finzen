@@ -56,7 +56,7 @@ export default function Scan() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Escanear recibo" />
         <AppText color={colors.textSecondary}>Lee el total, el comercio y la fecha. La foto se procesa en tu celular y no se guarda ni se envía.</AppText>
-        <Button label={busy ? 'Leyendo…' : '📷 Tomar foto'} disabled={busy} onPress={() => scan(true)} />
+        <Button label={busy ? 'Leyendo…' : 'Tomar foto'} disabled={busy} onPress={() => scan(true)} />
         <Button variant="ghost" label="Elegir de la galería" disabled={busy} onPress={() => scan(false)} />
         {err && <AppText color={colors.danger}>{err}</AppText>}
 

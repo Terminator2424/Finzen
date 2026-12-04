@@ -63,7 +63,7 @@ export default function WishlistScreen() {
           <MoneyField label="Precio (COP)" value={price} onChange={setPrice} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {([1, 2, 3] as const).map((p) => (
-              <View key={p} style={{ flex: 1 }}><Button label={priority === p ? `● ${PRIORITY[p]}` : PRIORITY[p]} onPress={() => setPriority(p)} /></View>
+              <View key={p} style={{ flex: 1 }}><Button variant={priority === p ? 'primary' : 'ghost'} label={PRIORITY[p]} onPress={() => setPriority(p)} /></View>
             ))}
           </View>
           <Button label="Guardar deseo" onPress={save} />

@@ -46,7 +46,7 @@ function VoiceInner({ S, onText }: { S: SpeechLib; onText: (t: string) => void }
 
   return (
     <View style={{ gap: 4 }}>
-      <Button variant="ghost" label={listening ? '🎤 Escuchando… (toca para parar)' : '🎤 Dictar (“gasté veinte mil en almuerzo”)'} onPress={toggle} />
+      <Button variant="ghost" label={listening ? 'Escuchando… (toca para parar)' : 'Dictar (“gasté veinte mil en almuerzo”)'} onPress={toggle} />
       {local === false ? <AppText variant="caption" color={colors.warning}>Tu celular no tiene voz sin conexión: el audio lo procesa el servicio de voz de Google.</AppText> : null}
       {heard ? <AppText variant="caption" color={colors.textSecondary}>“{heard}”</AppText> : null}
       {err ? <AppText variant="caption" color={colors.danger}>{err}</AppText> : null}

@@ -53,8 +53,8 @@ export default function CategoriesScreen() {
           <AppText variant="subtitle">Nueva categoría</AppText>
           <Field label="Nombre" value={name} onChangeText={setName} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <View style={{ flex: 1 }}><Button label={kind === 'expense' ? '● Gasto' : 'Gasto'} onPress={() => setKind('expense')} /></View>
-            <View style={{ flex: 1 }}><Button label={kind === 'income' ? '● Ingreso' : 'Ingreso'} onPress={() => setKind('income')} /></View>
+            <View style={{ flex: 1 }}><Button variant={kind === 'expense' ? 'primary' : 'ghost'} label="Gasto" onPress={() => setKind('expense')} /></View>
+            <View style={{ flex: 1 }}><Button variant={kind === 'income' ? 'primary' : 'ghost'} label="Ingreso" onPress={() => setKind('income')} /></View>
           </View>
           <Button label="Crear categoría" onPress={() => wrap(async () => { await addCategory(name, kind); setName(''); })} />
         </Card>

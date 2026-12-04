@@ -108,7 +108,7 @@ export default function NotificationSources() {
         )}
 
         <Card>
-          <AppText variant="subtitle">Acceso al sistema: {enabled ? '✅ Activado' : '❌ Desactivado'}</AppText>
+          <AppText variant="subtitle">Acceso al sistema: {enabled ? 'Activado' : 'Desactivado'}</AppText>
           {!enabled && (
             <>
               <AppText variant="caption" color={colors.textSecondary}>
@@ -123,7 +123,7 @@ export default function NotificationSources() {
 
         {enabled && needName && (
           <Card style={{ borderColor: colors.warning }}>
-            <AppText variant="subtitle">👤 ¿Cómo apareces en tus cuentas?</AppText>
+            <AppText variant="subtitle">¿Cómo apareces en tus cuentas?</AppText>
             <AppText variant="caption" color={colors.textSecondary}>
               Escribe tu nombre como sale en Nu y en Nequi. Si en alguna app sales con menos palabras, agrega esa versión separada por punto y coma. Así FinZen reconoce las transferencias entre tus cuentas sin confundirlas con las de otras personas. Se guarda solo en este celular.
             </AppText>
@@ -135,7 +135,7 @@ export default function NotificationSources() {
 
         {enabled && lockHint && (
           <Card style={{ borderColor: colors.warning }}>
-            <AppText variant="subtitle">🔐 Protege tus movimientos</AppText>
+            <AppText variant="subtitle">Protege tus movimientos</AppText>
             <AppText variant="caption" color={colors.textSecondary}>
               FinZen va a leer notificaciones de tus bancos. Activa un PIN y la huella para que nadie más pueda abrir la app.
             </AppText>
@@ -146,11 +146,11 @@ export default function NotificationSources() {
 
         {h && (
           <Card style={{ borderColor: dead ? colors.warning : colors.primary }}>
-            <AppText variant="subtitle">Estado del lector: {h.connected ? '🟢 Conectado' : '🔴 Desconectado'}</AppText>
+            <AppText variant="subtitle">Estado del lector: {h.connected ? 'Conectado' : 'Desconectado'}</AppText>
             <AppText variant="caption" color={colors.textSecondary}>
               Última notificación vista: {ago(h.lastEvent)}{'\n'}
               Última encolada: {ago(h.lastQueued)} · Pendientes: {h.queued}{'\n'}
-              Batería: {h.ignoringBattery ? 'sin restricción ✅' : 'restringida ⚠️'}
+              Batería: {h.ignoringBattery ? 'sin restricción ' : 'restringida '}
               {h.rejectedPatterns > 0 ? `\nPatrones inválidos ignorados: ${h.rejectedPatterns}` : ''}
               {h.spoofBlocked > 0 ? `\nSuplantaciones bloqueadas: ${h.spoofBlocked}` : ''}
             </AppText>

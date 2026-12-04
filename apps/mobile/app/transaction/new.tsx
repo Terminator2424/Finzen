@@ -32,7 +32,7 @@ export default function NewTransaction() {
     date: Number.isFinite(Number(rawParams.date)) && Number(rawParams.date) > 0 && Number(rawParams.date) < 4.1e12 ? String(rawParams.date) : undefined,
     id: rawParams.id ? String(rawParams.id) : undefined,
     draftId: rawParams.draftId ? String(rawParams.draftId) : undefined,
-    kind: rawParams.kind === 'debt' ? ('debt' as const) : undefined,
+    kind: rawParams.kind === 'debt' ? ('debt' as const) : rawParams.kind === 'income' ? ('income' as const) : undefined,
     pkg: rawParams.pkg && /^[A-Za-z0-9._]{1,120}$/.test(String(rawParams.pkg)) ? String(rawParams.pkg) : undefined,
   };
 
@@ -179,7 +179,7 @@ export default function NewTransaction() {
               if (v.amount) setAmount(groupDigits(String(v.amount)));
               if (v.merchant) { setMerchant(v.merchant); setUserPickedCategory(false); }
             }} />
-            <Button variant="ghost" label="📷 Escanear un recibo" onPress={() => router.push('/scan')} />
+            <Button variant="ghost" label="Escanear un recibo" onPress={() => router.push('/scan')} />
           </>
         )}
 
@@ -204,7 +204,7 @@ export default function NewTransaction() {
               ) : (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {debts.map((d) => (
-                    <Chip key={d.id} label={`${d.kind === 'credit_card' ? '💳' : '🏦'} ${d.name}`} selected={debtId === d.id} onPress={() => setDebtId(d.id)} />
+                    <Chip key={d.id} label={`${d.kind === 'credit_card' ? '' : ''} ${d.name}`} selected={debtId === d.id} onPress={() => setDebtId(d.id)} />
                   ))}
                 </View>
               )}
@@ -253,7 +253,7 @@ export default function NewTransaction() {
                     onPress={() => { setPay({ kind: 'account', id: a.id }); setInInstallments(false); }} />
                 ))}
                 {type === 'expense' && cards.map((c) => (
-                  <Chip key={c.id} label={`💳 ${c.name}`} selected={pay?.kind === 'card' && pay.id === c.id}
+                  <Chip key={c.id} label={`${c.name}`} selected={pay?.kind === 'card' && pay.id === c.id}
                     onPress={() => setPay({ kind: 'card', id: c.id })} />
                 ))}
                 {type === 'expense' && !isEditing && (

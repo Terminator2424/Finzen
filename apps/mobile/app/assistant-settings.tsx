@@ -24,7 +24,7 @@ export default function AssistantSettings() {
 
   const k = key.trim();
   const keyHint = k
-    ? `${k.length} caracteres · empieza con "${k.slice(0, 3)}"${/\s/.test(k) ? ' · ⚠ tiene espacios: copia la clave de nuevo' : ''}`
+    ? `${k.length} caracteres · empieza con "${k.slice(0, 3)}"${/\s/.test(k) ? ' · tiene espacios: copia la clave de nuevo' : ''}`
     : null;
   const modelLine = cfg.geminiModel.trim()
     ? `Modelo fijado: ${cleanModelName(cfg.geminiModel)}`
@@ -43,8 +43,8 @@ export default function AssistantSettings() {
         setCfg(next);
         if (t.from && t.from !== t.model) {
           setMsg(t.pinnedCleared
-            ? `⚠ El modelo "${t.from}" no sirve con tu clave (${t.reason}). Quedó en modo automático con ${t.model}.`
-            : `⚠ "${t.from}" no respondió ahora (${t.reason}). Se usó ${t.model} esta vez.`);
+            ? `El modelo "${t.from}" no sirve con tu clave (${t.reason}). Quedó en modo automático con ${t.model}.`
+            : `"${t.from}" no respondió ahora (${t.reason}). Se usó ${t.model} esta vez.`);
         } else {
           setMsg(`✓ Guardado. Conexión correcta con ${t.model} (${t.ms} ms)${clean.geminiModel ? '' : ' · modo automático'}.`);
         }

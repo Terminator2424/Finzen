@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppText, Button, Card, ScreenHeader } from '../src/components/ui';
+import { View } from 'react-native';
+import { AppText, Card, Divider, ListRow, Screen, ScreenHeader, SectionHeader, Segmented } from '../src/components/ui';
+import { EmptyBlock } from '../src/components/illustrations';
 import { useFocusData } from '../src/hooks/useFocusData';
-import { useTheme } from '../src/theme/ThemeProvider';
-import { formatCOP } from '../src/utils/format';
-
 import { getCashflow } from '../src/services/planning';
+import { useTheme } from '../src/theme/ThemeProvider';
+import { space } from '../src/theme/tokens';
+import { formatCOP } from '../src/utils/format';
 
 const loadBoth = async () => ({ d30: await getCashflow(30), d60: await getCashflow(60) });
 
@@ -17,41 +17,50 @@ export default function CashflowScreen() {
   const cf = both ? (days === 30 ? both.d30 : both.d60) : null;
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 12 }}>
-        <ScreenHeader title="Flujo de caja" />
-        <AppText color={colors.textSecondary}>
-          Proyección con el saldo de tus cuentas, tus gastos fijos, las cuotas pendientes y tus ingresos fijos (Planear → Ingresos fijos). No incluye gastos variables.
-        </AppText>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1 }}><Button label={days === 30 ? '● 30 días' : '30 días'} onPress={() => setDays(30)} /></View>
-          <View style={{ flex: 1 }}><Button label={days === 60 ? '● 60 días' : '60 días'} onPress={() => setDays(60)} /></View>
-        </View>
-        {cf && (
-          <>
-            <Card>
-              <AppText variant="subtitle">Saldo hoy</AppText>
-              <AppText variant="big">{formatCOP(cf.start)}</AppText>
-              <AppText variant="subtitle">Saldo en {days} días</AppText>
-              <AppText variant="big" color={cf.end < 0 ? colors.danger : colors.primary}>{formatCOP(cf.end)}</AppText>
-              <AppText variant="caption" color={colors.textSecondary}>Punto más bajo: {formatCOP(cf.lowest.balance)} el {cf.lowest.date}</AppText>
+    <Screen>
+      <ScreenHeader title="Flujo de caja" />
+      <AppText color={colors.textSecondary}>
+        Proyección con el saldo de tus cuentas, tus gastos fijos, las cuotas pendientes y tus ingresos fijos. No incluye gastos variables.
+      </AppText>
+      <Segmented
+        options={[{ id: '30', label: '30 días' }, { id: '60', label: '60 días' }]}
+        value={String(days)}
+        onChange={(id) => setDays(id === '30' ? 30 : 60)}
+      />
+      {cf ? (
+        <>
+          <Card variant="flat" style={{ flexDirection: 'row', gap: space.lg }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText variant="caption" color={colors.textSecondary}>Saldo hoy</AppText>
+              <AppText variant="subtitle" numberOfLines={1} adjustsFontSizeToFit>{formatCOP(cf.start)}</AppText>
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <AppText variant="caption" color={colors.textSecondary}>En {days} días</AppText>
+              <AppText variant="subtitle" color={cf.end < 0 ? colors.dangerText : colors.primaryText} numberOfLines={1} adjustsFontSizeToFit>{formatCOP(cf.end)}</AppText>
+            </View>
+          </Card>
+          <AppText variant="caption" color={colors.textSecondary}>Punto más bajo: {formatCOP(cf.lowest.balance)} el {cf.lowest.date}</AppText>
+          {cf.firstShortfall ? (
+            <Card style={{ borderColor: colors.danger }}>
+              <ListRow icon="alert-circle-outline" tone="danger" title={`El ${cf.firstShortfall} tu saldo queda en negativo`} subtitle="Mueve plata o ajusta un pago antes." />
             </Card>
-            {cf.firstShortfall && (
-              <Card><AppText color={colors.danger}>⚠ El {cf.firstShortfall} tu saldo proyectado queda en negativo. Mueve plata o ajusta un pago antes.</AppText></Card>
-            )}
-            <Card style={{ gap: 6 }}>
-              <AppText variant="subtitle">Pagos programados</AppText>
-              {cf.events.length === 0 && <AppText color={colors.textSecondary}>No hay pagos en este período.</AppText>}
-              {cf.events.map((e, i) => (
-                <View key={`${e.date}-${i}`} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <AppText variant="caption">{e.date} · {e.label}</AppText>
-                  <AppText variant="caption" color={e.amount < 0 ? colors.danger : colors.success}>{formatCOP(e.amount)}</AppText>
-                </View>
-              ))}
-            </Card>
-          </>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+          ) : null}
+          <SectionHeader title="Pagos programados" />
+          <Card style={{ gap: 0, paddingVertical: space.xs }}>
+            {cf.events.length === 0 ? <EmptyBlock art="check" title="Sin pagos en este período" /> : null}
+            {cf.events.map((e, i) => (
+              <React.Fragment key={`${e.date}-${i}`}>
+                {i > 0 ? <Divider /> : null}
+                <ListRow
+                  title={e.label} subtitle={e.date}
+                  icon={e.amount < 0 ? 'arrow-up-outline' : 'arrow-down-outline'} tone={e.amount < 0 ? 'danger' : 'success'}
+                  right={formatCOP(e.amount)} rightColor={e.amount < 0 ? colors.dangerText : colors.successText}
+                />
+              </React.Fragment>
+            ))}
+          </Card>
+        </>
+      ) : null}
+    </Screen>
   );
 }

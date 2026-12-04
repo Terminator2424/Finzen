@@ -8,8 +8,8 @@ import { SENDER_RULES } from '../src/services/senderRules';
 import { useTheme } from '../src/theme/ThemeProvider';
 
 const OUTCOME_TEXT: Record<IngestOutcome, string> = {
-  imported: '✅ Registrada: ya aparece en Movimientos (o en la deuda).',
-  bill_saved: '🧾 Factura guardada como pago recurrente.',
+  imported: 'Registrada: ya aparece en Movimientos (o en la deuda).',
+  bill_saved: 'Factura guardada como pago recurrente.',
   duplicate: 'Ya se había registrado una igual.',
   discarded_otp: '🔒 Descartada: parece un código o clave.',
   discarded_not_whitelisted: 'Descartada: esa app no está en tu lista de fuentes (o no es el paquete vinculado).',
@@ -32,12 +32,12 @@ export default function NotificationTest() {
       return;
     }
     if (r.outcome === 'discarded_unparsed') {
-      Alert.alert('❌ No reconocida', `No se encontró un monto o no se entendió si es gasto o ingreso.\n\nTexto enmascarado:\n${r.maskedText}`);
+      Alert.alert('No reconocida', `No se encontró un monto o no se entendió si es gasto o ingreso.\n\nTexto enmascarado:\n${r.maskedText}`);
       return;
     }
     if (r.outcome === 'bill') {
       Alert.alert(
-        '🧾 Factura por pagar',
+        'Factura por pagar',
         `Monto: $${r.bill.amount}\nVence: ${r.bill.dueDate ?? 'sin fecha'}\nPeriodo: ${r.bill.period ?? 'no indicado'}\n\nSe registraría como pago recurrente, no como gasto.`,
       );
       return;
@@ -45,7 +45,7 @@ export default function NotificationTest() {
     if (r.outcome !== 'imported') return;
     const p = r.parsed;
     Alert.alert(
-      '✅ Interpretada',
+      'Interpretada',
       `Tipo: ${p.type === 'income' ? 'Ingreso (suma)' : 'Gasto (resta)'}\n` +
       `Monto: $${p.amount}\n` +
       `Comercio: ${p.merchant ?? 'No detectado'}\n` +
@@ -79,7 +79,7 @@ export default function NotificationTest() {
       <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Probar notificaciones" />
         <Card style={{ borderColor: colors.primary }}>
-          <AppText variant="subtitle">🧪 Simulador</AppText>
+          <AppText variant="subtitle">Simulador</AppText>
           <AppText variant="caption" color={colors.textSecondary}>
             "Probar lectura" pasa el texto por el mismo filtro e intérprete que las notificaciones reales y NO guarda nada.
             "Registrar de verdad" sí crea el movimiento, útil para demostraciones.
