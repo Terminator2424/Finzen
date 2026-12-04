@@ -49,3 +49,5 @@ block*.ps1
 /eas.json
 /apply.ps1
 release/
+
+release/
