@@ -48,3 +48,4 @@ block*.ps1
 /app.json
 /eas.json
 /apply.ps1
+release/
