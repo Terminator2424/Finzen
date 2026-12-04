@@ -204,7 +204,7 @@ export default function NewTransaction() {
               ) : (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {debts.map((d) => (
-                    <Chip key={d.id} label={`${d.kind === 'credit_card' ? '' : ''} ${d.name}`} selected={debtId === d.id} onPress={() => setDebtId(d.id)} />
+                    <Chip key={d.id} label={d.name} selected={debtId === d.id} onPress={() => setDebtId(d.id)} />
                   ))}
                 </View>
               )}
